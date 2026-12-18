@@ -1,0 +1,4 @@
+path=build/soong
+base_commit=15a7e497498a56437a0d185ed9ff30bcd600983c
+has_patch=1
+overlay_files=0

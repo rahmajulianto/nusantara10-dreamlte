@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/rom_stealth_title" android:key="rom_stealth_screen"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference android:layout="@layout/nad_stealth_header" android:selectable="false" android:key="stealth_hero_banner" />
+    <PreferenceCategory android:title="Per-app Stealth" android:key="stealth_per_app_category">
+        <Preference android:icon="@drawable/ic_stealth_badge_dev" android:layout="@layout/nad12_home_preference" android:title="@string/rom_stealth_hide_dev_title" android:key="stealth_hide_dev" android:summary="@string/rom_stealth_hide_dev_summary" />
+        <Preference android:icon="@drawable/ic_stealth_badge_applist" android:layout="@layout/nad12_home_preference" android:title="@string/rom_stealth_hide_applist_title" android:key="stealth_hide_applist" android:summary="@string/rom_stealth_hide_applist_summary" />
+        <Preference android:icon="@drawable/ic_stealth_badge_pkgs" android:layout="@layout/nad12_home_preference" android:title="@string/rom_stealth_hidden_pkgs_title" android:key="stealth_hidden_pkgs" android:summary="@string/rom_stealth_hidden_pkgs_summary" />
+        <Preference android:icon="@drawable/ic_stealth_badge_a11y" android:layout="@layout/nad12_home_preference" android:title="@string/rom_stealth_hide_a11y_title" android:key="stealth_hide_a11y" android:summary="@string/rom_stealth_hide_a11y_summary" />
+        <SwitchPreference android:icon="@drawable/ic_stealth_badge_dev" android:layout="@layout/nad12_home_preference" android:title="@string/rom_stealth_auto_adb_title" android:key="stealth_auto_adb" android:summary="@string/rom_stealth_auto_adb_summary" android:defaultValue="true" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Kernel &amp; Runtime Status" android:key="stealth_status_category">
+        <Preference android:layout="@layout/nad_stealth_status_card" android:title="SELinux, Prop Stealth &amp; Attestation" android:selectable="false" android:key="stealth_kernel_status" />
+        <Preference android:layout="@layout/nad_stealth_status_card" android:title="KInjector &amp; Undetected Frida" android:selectable="false" android:key="stealth_tools_status" />
+    </PreferenceCategory>
+</PreferenceScreen>

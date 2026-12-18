@@ -1,0 +1,111 @@
+diff --git a/res/drawable/all_apps_divider.xml b/res/drawable/all_apps_divider.xml
+index 5fd2ad4..53d3522 100644
+--- a/res/drawable/all_apps_divider.xml
++++ b/res/drawable/all_apps_divider.xml
+@@ -15,6 +15,6 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+-    <solid android:color="?attr/popupColorTertiary" />
+-    <size android:height="@dimen/popup_item_divider_height" />
+-</shape>
++    <solid android:color="@android:color/transparent" />
++    <size android:height="2dp" />
++</shape>
+\ No newline at end of file
+diff --git a/res/drawable/bg_celllayout.xml b/res/drawable/bg_celllayout.xml
+index b81b37f..4e7e82f 100644
+--- a/res/drawable/bg_celllayout.xml
++++ b/res/drawable/bg_celllayout.xml
+@@ -23,13 +23,16 @@
+         <shape android:shape="rectangle" >
+             <stroke
+                 android:width="@dimen/spring_loaded_panel_border"
+-                android:color="@color/spring_loaded_highlighted_panel_border_color" />
+-            <solid android:color="@color/spring_loaded_panel_color" />
++                android:color="?android:attr/colorAccent" />
++            <solid android:color="@color/cell_layout_bg_color_active"/>
++            <corners android:radius="@dimen/bg_round_rect_radius" />
++
+         </shape>
+     </item>
+     <item>
+         <shape android:shape="rectangle" >
+-            <solid android:color="@color/spring_loaded_panel_color" />
++            <solid android:color="@color/cell_layout_bg_color_inactive"/>
++            <corners android:radius="@dimen/bg_round_rect_radius" />
+         </shape>
+     </item>
+ </selector>
+diff --git a/res/drawable/deep_shortcuts_text_placeholder.xml b/res/drawable/deep_shortcuts_text_placeholder.xml
+index 99da50f..5820d6b 100644
+--- a/res/drawable/deep_shortcuts_text_placeholder.xml
++++ b/res/drawable/deep_shortcuts_text_placeholder.xml
+@@ -15,7 +15,7 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+-    <solid android:color="?attr/popupColorSecondary" />
++    <solid android:color="?attr/popupColorPrimary" />
+     <corners android:radius="8dp" />
+     <size android:height="16dp" />
+ </shape>
+diff --git a/res/drawable/ic_corp.xml b/res/drawable/ic_corp.xml
+index b59113d..76dccd3 100644
+--- a/res/drawable/ic_corp.xml
++++ b/res/drawable/ic_corp.xml
+@@ -19,9 +19,5 @@
+     android:viewportWidth="24.0"
+     android:viewportHeight="24.0"
+     android:tint="?android:attr/textColorHint" >
+-    <path
+-        android:pathData="M20 6h-4V4c0-1.11-0.89-2-2-2h-4c-1.11 0-2 0.89-2 2v2H4c-1.11 0-1.99 0.89 -1.99
+-2L2 19c0 1.11 0.89 2 2 2h16c1.11 0 2-0.89 2-2V8c0-1.11-0.89-2-2-2zM10
+-4h4v2h-4V4zm10 15H4V8h16v11z"
+-        android:fillColor="@android:color/white"/>
++    <path android:fillColor="@android:color/white" android:pathData="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-8 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm2-9h-4V4h4v2z"/>
+ </vector>
+\ No newline at end of file
+diff --git a/res/drawable/ic_remove_no_shadow.xml b/res/drawable/ic_remove_no_shadow.xml
+index 2c706db..10f1e43 100644
+--- a/res/drawable/ic_remove_no_shadow.xml
++++ b/res/drawable/ic_remove_no_shadow.xml
+@@ -14,8 +14,8 @@
+      limitations under the License.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:width="24dp"
+-    android:height="24dp"
++    android:width="20dp"
++    android:height="20dp"
+     android:viewportHeight="24.0"
+     android:viewportWidth="24.0"
+     android:tint="?android:attr/textColorPrimary">
+diff --git a/res/drawable/ic_uninstall_no_shadow.xml b/res/drawable/ic_uninstall_no_shadow.xml
+index 6aff102..fbabdd2 100644
+--- a/res/drawable/ic_uninstall_no_shadow.xml
++++ b/res/drawable/ic_uninstall_no_shadow.xml
+@@ -14,8 +14,8 @@
+      limitations under the License.
+ -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
++        android:width="20dp"
++        android:height="20dp"
+         android:viewportWidth="24.0"
+         android:viewportHeight="24.0"
+         android:tint="?android:attr/textColorPrimary" >
+diff --git a/res/values/dimens.xml b/res/values/dimens.xml
+index 4d911ff..198f5a6 100644
+--- a/res/values/dimens.xml
++++ b/res/values/dimens.xml
+@@ -159,7 +159,7 @@
+     <dimen name="pending_widget_elevation">2dp</dimen>
+ 
+ <!-- Deep shortcuts -->
+-    <dimen name="deep_shortcuts_elevation">9dp</dimen>
++    <dimen name="deep_shortcuts_elevation">2dp</dimen>
+     <dimen name="bg_popup_item_width">220dp</dimen>
+     <dimen name="bg_popup_item_height">56dp</dimen>
+     <dimen name="bg_popup_item_condensed_height">48dp</dimen>

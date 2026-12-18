@@ -1,0 +1,4 @@
+path=system/security
+base_commit=aa8a4088ad33cc93fbab81b74c2822806e6b5cf6
+has_patch=1
+overlay_files=0

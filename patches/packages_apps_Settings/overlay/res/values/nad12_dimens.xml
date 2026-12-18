@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="nad_top_bg_radius">28dp</dimen>
+    <dimen name="nad_inner_radius">6dp</dimen>
+    <dimen name="nad_card_row_radius">22dp</dimen>
+    <dimen name="nad_sub_card_radius">18dp</dimen>
+</resources>

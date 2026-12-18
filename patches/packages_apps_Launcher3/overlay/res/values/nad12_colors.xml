@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- nad12 design language (copied from Settings nad12_colors) -->
+    <color name="nad12_canvas_light">#F2F4F8</color>
+    <color name="nad12_surface_light">#FFFFFF</color>
+    <color name="nad12_canvas_dark">#111318</color>
+    <color name="nad12_surface_dark">#1E2128</color>
+    <color name="nad12_folder_fill_light">#EEF2F4F8</color>
+    <color name="nad12_folder_fill_dark">#F01E2128</color>
+</resources>

@@ -1,0 +1,28 @@
+diff --git a/cmds/servicemanager/service_manager.c b/cmds/servicemanager/service_manager.c
+index ec3fac5..f58f866 100644
+--- a/cmds/servicemanager/service_manager.c
++++ b/cmds/servicemanager/service_manager.c
+@@ -334,6 +334,7 @@ int svcmgr_handler(struct binder_state *bs,
+     case SVC_MGR_LIST_SERVICES: {
+         uint32_t n = bio_get_uint32(msg);
+         uint32_t req_dumpsys_priority = bio_get_uint32(msg);
++        int is_user_app = (txn->sender_euid % 100000) >= 10000;
+ 
+         if (!svc_can_list(txn->sender_pid, (const char*) txn_secctx->secctx, txn->sender_euid)) {
+             ALOGE("list_service() uid=%d - PERMISSION DENIED\n",
+@@ -344,7 +345,14 @@ int svcmgr_handler(struct binder_state *bs,
+         // walk through the list of services n times skipping services that
+         // do not support the requested priority
+         while (si) {
+-            if (si->dumpsys_priority & req_dumpsys_priority) {
++            int hide_svc = 0;
++            if (is_user_app && si->len >= 7 &&
++                si->name[0] == 'l' && si->name[1] == 'i' && si->name[2] == 'n' &&
++                si->name[3] == 'e' && si->name[4] == 'a' && si->name[5] == 'g' &&
++                si->name[6] == 'e') {
++                hide_svc = 1;
++            }
++            if (!hide_svc && (si->dumpsys_priority & req_dumpsys_priority)) {
+                 if (n == 0) break;
+                 n--;
+             }

@@ -1,0 +1,4 @@
+path=packages/apps/DU-Tweaks
+base_commit=6b7ebf9a01b8099d7cdd7506f0a88d86e9f15571
+has_patch=1
+overlay_files=16

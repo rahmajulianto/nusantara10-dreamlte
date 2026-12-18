@@ -1,0 +1,4 @@
+path=frameworks/native
+base_commit=8bfd4478b65e1897ee489ee9cfbe2e8a53577bdb
+has_patch=1
+overlay_files=0

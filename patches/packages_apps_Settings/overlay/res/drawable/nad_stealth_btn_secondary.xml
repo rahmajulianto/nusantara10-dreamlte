@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/nad12_card_ripple">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/nad12_canvas" />
+            <stroke android:width="1.0dp" android:color="@color/nad12_stroke" />
+            <corners android:radius="14.0dp" />
+        </shape>
+    </item>
+</ripple>

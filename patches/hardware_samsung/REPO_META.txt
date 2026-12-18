@@ -1,0 +1,4 @@
+path=hardware/samsung
+base_commit=a935d59760761f3798917f1fe8f0273fb6740684
+has_patch=1
+overlay_files=1

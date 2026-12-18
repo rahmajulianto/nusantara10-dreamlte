@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nad12_story_text">NusantaraProject Android 10 LTS built clean for stability, privacy, and native performance with Nusantara 12.1 UI.</string>
+    <string name="nad_about_maintainer_title">About maintainer</string>
+    <string name="nad_maintainer_handle_default">@admsoloraya</string>
+    <string name="nad_maintainer_subtitle">Device Maintainer &#8226; Solo Raya &#8226; SM-G950F</string>
+    <string name="nad_maintainer_telegram_cta">Contact on Telegram</string>
+    <string name="nad_maintainer_telegram_url">https://t.me/admsoloraya</string>
+    <string name="nad_maintainer_telegram_label">t.me/admsoloraya</string>
+    <string name="nad_maintainer_footer">Maintained in Solo Raya by @admsoloraya</string>
+    <string name="nad_maintainer_copied_kernel">Copied kernel &amp; stack info</string>
+    <string name="nad_maintainer_copied_profile">Copied build fingerprint</string>
+    <string name="nad_maintainer_copied_telegram">Copied Telegram link</string>
+    <string name="nad_changelog_empty_title">Changelog unavailable</string>
+    <string name="nad_changelog_empty_body">Could not read /system/etc/Changelog.txt on this build.</string>
+</resources>

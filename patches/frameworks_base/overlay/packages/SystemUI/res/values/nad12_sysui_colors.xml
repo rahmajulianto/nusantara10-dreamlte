@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nad12_qs_tile_inactive">#FFE9EEF6</color>
+    <color name="nad12_qs_tile_label_inactive">#FF191C20</color>
+    <color name="nad12_qs_tile_secondary_inactive">#99191C20</color>
+    <color name="nad12_qs_footer_chip_bg">#FFE9EEF6</color>
+    <color name="nad12_qs_pill_ripple">#1F000000</color>
+    <color name="nad12_brightness_track">#FFE9EEF6</color>
+</resources>

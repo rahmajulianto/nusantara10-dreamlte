@@ -1,0 +1,4 @@
+path=vendor/themes
+base_commit=80157e5ce03930e87e9deb96293f95f3789a4388
+has_patch=1
+overlay_files=1

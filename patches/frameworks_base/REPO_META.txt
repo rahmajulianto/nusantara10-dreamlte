@@ -1,0 +1,4 @@
+path=frameworks/base
+base_commit=92dfad7e91940705b26bdf8468a1a395c9a0e614
+has_patch=1
+overlay_files=5

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="bottom" android:orientation="vertical" android:background="@drawable/nad_bottom_sheet_bg" android:padding="22.0dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:layout_gravity="center_horizontal" android:background="@color/nad12_canvas" android:layout_width="36.0dp" android:layout_height="4.0dp" android:layout_marginBottom="16.0dp" />
+    <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="horizontal" android:background="@drawable/nad_l_bg" android:padding="14.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6.0dp">
+        <ImageView android:id="@+id/goNad" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="68.0dp" android:src="@drawable/nad_logo_nusantara" android:scaleType="fitCenter" android:adjustViewBounds="true" android:contentDescription="@null" />
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:paddingTop="8.0dp" android:paddingBottom="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="12.0dp" android:paddingEnd="12.0dp">
+        <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="?android:colorAccent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" android:text="Version" />
+        <TextView android:textSize="17.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="Nusantara Version" />
+        <TextView android:textSize="13.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/dialog_nad_version" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="EOL • Android 10" />
+        <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="?android:colorAccent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14.0dp" android:text="Build" />
+        <TextView android:textSize="17.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="Build Date" />
+        <TextView android:textSize="13.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/dialog_build_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="Unknown" />
+        <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="?android:colorAccent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14.0dp" android:text="Release" />
+        <TextView android:textSize="17.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:id="@+id/dialog_nad_codename" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="FINAL" />
+        <TextView android:textSize="12.5sp" android:textColor="?android:textColorSecondary" android:id="@+id/story" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4.0dp" android:text="@string/nad12_story_text" />
+    </LinearLayout>
+</LinearLayout>

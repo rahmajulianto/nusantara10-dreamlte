@@ -1,0 +1,4 @@
+path=packages/apps/Settings
+base_commit=51505a7953bf4f132eaf19bdc317870988f2f350
+has_patch=1
+overlay_files=121

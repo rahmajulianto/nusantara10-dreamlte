@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="rahmajulianto" fetch="https://github.com/rahmajulianto" />
+
+  <!-- Pure Vanilla: skip PixelGApps -->
+  <remove-project name="Genkzsz11/vendor_pixelgapps" />
+
+  <!-- Samsung Exynos 8895 / Galaxy S8 (dreamlte) trees -->
+  <project path="device/samsung/dreamlte" name="android_device_samsung_dreamlte" remote="rahmajulianto" revision="nad-10" />
+  <project path="device/samsung/universal8895-common" name="android_device_samsung_universal8895-common" remote="rahmajulianto" revision="nad-10" />
+  <project path="kernel/samsung/universal8895" name="android_kernel_samsung_universal8895" remote="rahmajulianto" revision="nad-10" />
+  <project path="vendor/samsung/dreamlte" name="proprietary_vendor_samsung_dreamlte" remote="rahmajulianto" revision="nad-10" />
+  <project path="vendor/samsung/universal8895-common" name="proprietary_vendor_samsung_universal8895-common" remote="rahmajulianto" revision="nad-10" />
+
+  <!-- LineageOS 17.1 Samsung Exynos 8895 dependencies -->
+  <project path="hardware/samsung" name="android_hardware_samsung" remote="lineage" revision="lineage-17.1" clone-depth="1" />
+  <project path="device/samsung_slsi/sepolicy" name="android_device_samsung_slsi_sepolicy" remote="lineage" revision="lineage-17.1" clone-depth="1" />
+</manifest>

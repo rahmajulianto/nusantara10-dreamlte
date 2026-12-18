@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rom_stealth_title">ROM Stealth</string>
+    <string name="rom_stealth_summary">Hide ROM, debugging, and root anomalies per app</string>
+    <string name="rom_stealth_hide_dev_title">Hide Developer Options &amp; ADB</string>
+    <string name="rom_stealth_hide_dev_summary">Return disabled Developer Options, ADB, and mock location</string>
+    <string name="rom_stealth_hide_applist_title">Hide App List (Target apps)</string>
+    <string name="rom_stealth_hide_applist_summary">Filter root/mod managers from selected apps</string>
+    <string name="rom_stealth_hidden_pkgs_title">Extra Hidden Packages</string>
+    <string name="rom_stealth_hidden_pkgs_summary">Additional packages hidden from target apps above</string>
+    <string name="rom_stealth_hide_a11y_title">Hide Accessibility Services</string>
+    <string name="rom_stealth_hide_a11y_summary">Report zero installed/enabled accessibility services</string>
+    <string name="rom_stealth_auto_adb_title">Auto ADB &amp; Auto-Approve</string>
+    <string name="rom_stealth_auto_adb_summary">Keep USB debugging on at boot and auto-authorize PC RSA keys (ro.adb.secure=1 kept)</string>
+    <string name="rom_stealth_block_attest_title">Block Key Attestation</string>
+    <string name="rom_stealth_block_attest_summary">Return unimplemented for hardware key attestation</string>
+
+    <color name="homepage_stealth_background">#37474F</color>
+</resources>

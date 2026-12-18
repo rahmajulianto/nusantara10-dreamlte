@@ -1,0 +1,39 @@
+#TITLE: Nusantara 10 LTS • dreamlte
+#SUBTITLE: 2026-12-17 • Maintainer: @admsoloraya
+
+[Kernel 4.4.111 (9-in-1)]
+* BakaSU v4.2.0-rc3 fixed under SELinux Enforcing
+* SUSFS v2.4.0, Re:Kernel, Baseband Guard, Droidspaces
+* NoMount, fgetpriority, VPNHide Next, KInjector + uFrida
+* Sanitized /proc/cmdline (verifiedbootstate=green, warranty_bit=0, odin_download=0)
+
+[ROM Stealth & Strong Integrity]
+* 4-layer Native Hide Developer Options & ADB (shadow shmem + JDWP + USB_STATE)
+* Kernel Hide App List & SELinux Oracle / DirtySepolicy protection
+* Root TracerPid filter for init/zygote, clean user/release-keys props & /linkerconfig
+* Aligned platform & vendor security patch to 2026-12-05 and ro.product.first_api_level=28
+* Added Android-10-safe /system_ext/etc/vintf/manifest.xml for Keymaster 4.0 (3, 4) attestation parity
+* Certified stock Samsung SM-G950F fingerprint (PPR1.180610.011 / G950FXXUCDUD1) for Play Protect certification
+* Removed legacy PixelPropsUtils & native keystore GMS attestation blocks for Strong Integrity
+* Redesigned adaptive Light/Dark ROM Stealth per-app selector bottom-sheet modal with live search
+* Fixed ROM Stealth Hide App List on sdcardfs (hides /sdcard/MT2, TWRP, Magisk, KernelSU dirs from target apps), expanded default hidden catalog, auto-syncs UIDs on app install, and fixed SettingsProvider bulk query spoofing
+* Eliminated exported2_default_prop prop_area hole by removing legacy ro.build.selinux=1
+* Added kernel-level /data/adb/* VMA maps/smaps/pagemap/map_files stealth for app & isolated processes (zero-script clean flash)
+* Added Auto ADB ON & Auto-Approve RSA keys (broken-screen rescue) in ROM Stealth while keeping ro.adb.secure=1
+
+[Nusantara 12.1 Full UI, Icons & Status Bar]
+* Replaced default Nusantara status bar cluster with iOS 27 (iPhone Duo) unified circular indicator (live battery arc, Wi-Fi/LTE/Airplane center, 4 curved cellular signal dots; selectable in Nusantara Wings)
+* Full 37-icon custom obsidian 3D macOS-style icon pack across Settings homepage (incl. Google), ROM Stealth, and all Nusantara Wings categories
+* Nusantara 12.1 Settings & adaptive Light/Dark Quick Settings with pill brightness slider
+* Dedicated About Maintainer (@admsoloraya) page with Solo Raya banner
+* Upgraded Nusantara 12.1 Changelog reader
+
+[System Apps Upgrade]
+* Upgraded default Android System WebView to Chromium 159.0.8154.80 (arm64 + arm)
+* Replaced AOSP LatinIME with Gboard 17.2.3 as default system keyboard
+
+[Hardware & Radio Fixes]
+* Fixed touchscreen dead after sleep/wake (sec_ts 5-0048 SELinux context + PowerHAL node discovery)
+* Fixed SIM 2 4G LTE on SHANNON355 (8-byte NET_DUAL_STANDBY_PREF IPC + ALLOW_DATA DDS switch + DSDS manifest + ds_detect + default_network=9,9)
+* Removed legacy TSEL-WAP proxy (10.1.89.130:8000) from apns-conf.xml so Telkomsel 4G LTE internet validates cleanly out of the box
+* Silenced kworker hall_detect SELinux denial spam in Enforcing mode

@@ -1,0 +1,4 @@
+path=bionic
+base_commit=f1a93a22f83bd215a04e813ec700c4fc995102a1
+has_patch=1
+overlay_files=0

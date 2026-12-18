@@ -1,0 +1,4 @@
+path=external/chromium-webview
+base_commit=0f78a8f1881a480cb3e29d90e818e97662bfa05a
+has_patch=1
+overlay_files=0

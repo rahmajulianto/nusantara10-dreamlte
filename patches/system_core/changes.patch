@@ -1,0 +1,48 @@
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 20685ea..a6918be 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -805,7 +805,6 @@ static const char *snet_prop_key[] = {
+ 	"ro.build.keys",
+ 	"ro.build.tags",
+ 	"ro.system.build.tags",
+-	"ro.build.selinux",
+ 	NULL
+ };
+ 
+@@ -823,16 +822,17 @@ static const char *snet_prop_value[] = {
+ 	"release-keys",
+ 	"release-keys",
+ 	"release-keys",
+-	"0",
+ 	NULL
+ };
+ 
+ static void workaround_snet_properties() {
+ 	LOG(INFO) << "snet: Hiding sensitive props";
+ 
+-	// Hide all sensitive props
++	// Only override props whose current value differs, avoiding dirty prop serials
+ 	for (int i = 0; snet_prop_key[i]; ++i) {
+-		property_set(snet_prop_key[i], snet_prop_value[i]);
++		if (GetProperty(snet_prop_key[i], "") != snet_prop_value[i]) {
++			property_set(snet_prop_key[i], snet_prop_value[i]);
++		}
+ 	}
+ }
+ 
+diff --git a/libcutils/fs_config.cpp b/libcutils/fs_config.cpp
+index 27e450b..f79121e 100644
+--- a/libcutils/fs_config.cpp
++++ b/libcutils/fs_config.cpp
+@@ -191,6 +191,10 @@ static const struct fs_path_config android_files[] = {
+     { 00440, AID_ROOT,      AID_ROOT,      0, "system/etc/recovery.img" },
+     { 00600, AID_ROOT,      AID_ROOT,      0, "vendor/build.prop" },
+     { 00600, AID_ROOT,      AID_ROOT,      0, "vendor/default.prop" },
++    { 00600, AID_ROOT,      AID_ROOT,      0, "vendor/etc/selinux/vendor_file_contexts" },
++    { 00600, AID_ROOT,      AID_ROOT,      0, "vendor/etc/selinux/vendor_sepolicy.cil" },
++    { 00600, AID_ROOT,      AID_ROOT,      0, "system/vendor/etc/selinux/vendor_file_contexts" },
++    { 00600, AID_ROOT,      AID_ROOT,      0, "system/vendor/etc/selinux/vendor_sepolicy.cil" },
+     { 00444, AID_ROOT,      AID_ROOT,      0, ven_conf_dir + 1 },
+     { 00444, AID_ROOT,      AID_ROOT,      0, ven_conf_file + 1 },
+ 

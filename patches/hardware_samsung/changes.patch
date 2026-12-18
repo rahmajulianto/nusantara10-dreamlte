@@ -1,0 +1,125 @@
+diff --git a/Android.mk b/Android.mk
+index d9efe58..ef53551 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -41,9 +41,9 @@ include $(SAM_ROOT)/loki_tool/Android.mk
+ endif
+ 
+ ifeq ($(BOARD_VENDOR),samsung)
+-include $(SAM_ROOT)/AdvancedDisplay/Android.mk
++# include $(SAM_ROOT)/AdvancedDisplay/Android.mk
+ include $(SAM_ROOT)/audio/Android.mk
+-include $(SAM_ROOT)/doze/Android.mk
++# include $(SAM_ROOT)/doze/Android.mk
+ include $(SAM_ROOT)/dtbhtool/Android.mk
+ include $(SAM_ROOT)/hidl/Android.mk
+ include $(SAM_ROOT)/modemloader/Android.mk
+diff --git a/hidl/fastcharge/Android.mk b/hidl/fastcharge/Android.mk
+deleted file mode 100644
+index 08ab6e8..0000000
+--- a/hidl/fastcharge/Android.mk
++++ /dev/null
+@@ -1,45 +0,0 @@
+-#
+-# Copyright (C) 2020-2021 The LineageOS Project
+-#
+-# Licensed under the Apache License, Version 2.0 (the "License");
+-# you may not use this file except in compliance with the License.
+-# You may obtain a copy of the License at
+-#
+-#      http://www.apache.org/licenses/LICENSE-2.0
+-#
+-# Unless required by applicable law or agreed to in writing, software
+-# distributed under the License is distributed on an "AS IS" BASIS,
+-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-# See the License for the specific language governing permissions and
+-# limitations under the License.
+-#
+-
+-LOCAL_PATH := $(call my-dir)
+-
+-include $(CLEAR_VARS)
+-
+-LOCAL_SRC_FILES := \
+-    FastCharge.cpp \
+-    service.cpp
+-
+-LOCAL_C_INCLUDES := \
+-    $(LOCAL_PATH)/include \
+-
+-LOCAL_SHARED_LIBRARIES := \
+-    libbase \
+-    libbinder \
+-    libcutils \
+-    libhidlbase \
+-    libhidltransport \
+-    libutils \
+-    vendor.lineage.fastcharge@1.0
+-
+-LOCAL_MODULE := vendor.lineage.fastcharge@1.0-service.samsung
+-LOCAL_INIT_RC := vendor.lineage.fastcharge@1.0-service.samsung.rc
+-LOCAL_MODULE_RELATIVE_PATH := hw
+-LOCAL_MODULE_TAGS := optional
+-LOCAL_MODULE_OWNER := samsung
+-LOCAL_VINTF_FRAGMENTS := vendor.lineage.fastcharge@1.0-service.samsung.xml
+-LOCAL_VENDOR_MODULE := true
+-
+-include $(BUILD_EXECUTABLE)
+diff --git a/hidl/power/Power.cpp b/hidl/power/Power.cpp
+index b8418f1..fb02ba2 100644
+--- a/hidl/power/Power.cpp
++++ b/hidl/power/Power.cpp
+@@ -64,7 +64,12 @@ Return<void> Power::setInteractive(bool interactive) {
+     }
+ 
+     if (!sec_touchscreen.empty()) {
+-        set(sec_touchscreen, interactive ? "1" : "0");
++        std::ofstream ts_file(sec_touchscreen);
++        ts_file << (interactive ? "1" : "0") << std::endl;
++        if (!ts_file || ts_file.fail()) {
++            LOG(ERROR) << "Failed to set sec_touchscreen (" << sec_touchscreen
++                       << ") to " << (interactive ? "1" : "0");
++        }
+     }
+ 
+     if (!sec_touchkey.empty()) {
+@@ -179,13 +184,20 @@ void Power::initialize() {
+ void Power::findInputNodes() {
+     std::error_code ec;
+     for (auto& de : std::filesystem::directory_iterator("/sys/class/input/", ec)) {
++        if (ec) {
++            break;
++        }
+         /* we are only interested in the input devices that we can access */
+-        if (ec || de.path().string().find("/sys/class/input/input") == std::string::npos) {
++        if (de.path().string().find("/sys/class/input/input") == std::string::npos) {
+             continue;
+         }
+ 
+-        for (auto& de2 : std::filesystem::directory_iterator(de.path(), ec)) {
+-            if (!ec && de2.path().string().find("/name") != std::string::npos) {
++        std::error_code inner_ec;
++        for (auto& de2 : std::filesystem::directory_iterator(de.path(), inner_ec)) {
++            if (inner_ec) {
++                break;
++            }
++            if (de2.path().string().find("/name") != std::string::npos) {
+                 std::string content = get<std::string>(de2.path(), "");
+                 if (content == "sec_touchkey") {
+                     sec_touchkey = de.path().string().append("/enabled");
+@@ -197,6 +209,15 @@ void Power::findInputNodes() {
+             }
+         }
+     }
++
++    if (sec_touchscreen.empty()) {
++        std::error_code fb_ec;
++        const std::string fallback = "/sys/class/sec/tsp/input/enabled";
++        if (std::filesystem::exists(fallback, fb_ec) && !fb_ec) {
++            sec_touchscreen = fallback;
++            LOG(INFO) << "found sec_touchscreen (fallback): " << sec_touchscreen;
++        }
++    }
+ }
+ 
+ void Power::setProfile(PowerProfile profile) {

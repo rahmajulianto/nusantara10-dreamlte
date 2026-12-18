@@ -1,0 +1,4 @@
+path=system/core
+base_commit=cee08593bc54962a6886f97c60f74499408bc75c
+has_patch=1
+overlay_files=0

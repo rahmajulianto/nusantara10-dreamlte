@@ -1,0 +1,2681 @@
+diff --git a/core/java/com/android/internal/util/custom/PixelPropsUtils.java b/core/java/com/android/internal/util/custom/PixelPropsUtils.java
+index 0081c8e0..bde366be 100644
+--- a/core/java/com/android/internal/util/custom/PixelPropsUtils.java
++++ b/core/java/com/android/internal/util/custom/PixelPropsUtils.java
+@@ -138,8 +138,6 @@ public class PixelPropsUtils {
+         "sargo"
+     };
+ 
+-    private static volatile boolean sIsGms = false;
+-
+     static {
+         propsToKeep = new HashMap<>();
+         propsToKeep.put("com.google.android.settings.intelligence", new ArrayList<>(Collections.singletonList("FINGERPRINT")));
+@@ -184,8 +182,14 @@ public class PixelPropsUtils {
+         if (packageName == null) {
+             return;
+         }
+-        if (packageName.equals(PACKAGE_GMS)) {
+-            sIsGms = true;
++        if (packageName.equals(PACKAGE_GMS)
++                || packageName.startsWith(PACKAGE_GMS + ".")
++                || packageName.equals("com.android.vending")
++                || packageName.equals("com.google.android.gsf")) {
++            return;
++        }
++        if (!SystemProperties.getBoolean("persist.sys.pixelprops.enabled", false)) {
++            return;
+         }
+         boolean isPixelDevice = Arrays.asList(pixelCodenames).contains(SystemProperties.get(DEVICE));
+         if (!isPixelDevice &&
+@@ -277,15 +281,7 @@ public class PixelPropsUtils {
+         }
+     }
+ 
+-    private static boolean isCallerSafetyNet() {
+-        return Arrays.stream(Thread.currentThread().getStackTrace())
+-                .anyMatch(elem -> elem.getClassName().contains("DroidGuard"));
+-    }
+-
+     public static void onEngineGetCertificateChain() {
+-        // Check stack for SafetyNet
+-        if (sIsGms && isCallerSafetyNet()) {
+-            throw new UnsupportedOperationException();
+-        }
++        // Hardware key attestation must remain intact for Play Integrity / Strong Integrity.
+     }
+ }
+diff --git a/core/res/res/color/hint_foreground_material_dark.xml b/core/res/res/color/hint_foreground_material_dark.xml
+index 5cc95595..66fcb041 100644
+--- a/core/res/res/color/hint_foreground_material_dark.xml
++++ b/core/res/res/color/hint_foreground_material_dark.xml
+@@ -15,10 +15,6 @@
+ -->
+ 
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_enabled="true"
+-          android:state_pressed="true"
+-          android:alpha="@dimen/hint_pressed_alpha_material_dark"
+-          android:color="@color/foreground_material_dark" />
+-    <item android:alpha="@dimen/hint_alpha_material_dark"
++    <item android:alpha="@dimen/secondary_content_alpha_material_dark"
+           android:color="@color/foreground_material_dark" />
+ </selector>
+diff --git a/core/res/res/color/hint_foreground_material_light.xml b/core/res/res/color/hint_foreground_material_light.xml
+index f7465e0e..63dd3b01 100644
+--- a/core/res/res/color/hint_foreground_material_light.xml
++++ b/core/res/res/color/hint_foreground_material_light.xml
+@@ -15,10 +15,6 @@
+ -->
+ 
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_enabled="true"
+-          android:state_pressed="true"
+-          android:alpha="@dimen/hint_pressed_alpha_material_light"
+-          android:color="@color/foreground_material_light" />
+-    <item android:alpha="@dimen/hint_alpha_material_light"
++    <item android:alpha="@dimen/secondary_content_alpha_material_light"
+           android:color="@color/foreground_material_light" />
+ </selector>
+diff --git a/core/res/res/drawable/popup_background_material.xml b/core/res/res/drawable/popup_background_material.xml
+index 6663e397..9ad7bfc6 100644
+--- a/core/res/res/drawable/popup_background_material.xml
++++ b/core/res/res/drawable/popup_background_material.xml
+@@ -18,7 +18,7 @@
+        android:shape="rectangle">
+ 
+     <corners
+-            android:radius="@dimen/config_dialogCornerRadius" />
++            android:radius="2dp" />
+     <solid
+             android:color="?attr/colorPopupBackground" />
+ 
+diff --git a/core/res/res/values/dimens.xml b/core/res/res/values/dimens.xml
+index 488ec8ab..55252a20 100644
+--- a/core/res/res/values/dimens.xml
++++ b/core/res/res/values/dimens.xml
+@@ -636,7 +636,7 @@
+     <!-- Top/bottom padding of the tooltip text. -->
+     <dimen name="tooltip_vertical_padding">6.5dp</dimen>
+     <!-- Border corner radius of the tooltip window. -->
+-    <dimen name="tooltip_corner_radius">@dimen/config_buttonCornerRadius</dimen>
++    <dimen name="tooltip_corner_radius">2dp</dimen>
+     <!-- View with the height equal or above this threshold will have a tooltip anchored
+     to the mouse/touch position -->
+     <dimen name="tooltip_precise_anchor_threshold">96dp</dimen>
+@@ -751,7 +751,7 @@
+     <dimen name="seekbar_thumb_exclusion_max_size">48dp</dimen>
+ 
+     <!-- chooser/resolver (sharesheet) spacing -->
+-    <dimen name="chooser_corner_radius">8dp</dimen>
++    <dimen name="chooser_corner_radius">28dp</dimen>
+     <dimen name="chooser_row_text_option_translate">25dp</dimen>
+     <dimen name="chooser_view_spacing">18dp</dimen>
+     <dimen name="chooser_edge_margin_thin">16dp</dimen>
+diff --git a/core/res/res/values/dimens_material.xml b/core/res/res/values/dimens_material.xml
+index 13e1d346..972fe7ed 100644
+--- a/core/res/res/values/dimens_material.xml
++++ b/core/res/res/values/dimens_material.xml
+@@ -115,7 +115,7 @@
+     <!-- Default inner padding within controls -->
+     <dimen name="control_padding_material">4dp</dimen>
+     <!-- Default rounded corner for controls -->
+-    <dimen name="control_corner_material">4dp</dimen>
++    <dimen name="control_corner_material">2dp</dimen>
+ 
+     <!-- Size of icon shown beside a preference locked by admin -->
+     <dimen name="restricted_icon_size_material">16dp</dimen>
+@@ -138,7 +138,7 @@
+     <dimen name="seekbar_track_progress_height_material">2dp</dimen>
+ 
+     <dimen name="progress_bar_height_material">4dp</dimen>
+-    <dimen name="progress_bar_corner_material">1000dp</dimen>
++    <dimen name="progress_bar_corner_material">0dp</dimen>
+ 
+     <!-- Material time picker dimensions. -->
+     <!-- Text size for the time picker header HH:MM label. This value is large
+diff --git a/keystore/java/android/security/KeyStore.java b/keystore/java/android/security/KeyStore.java
+index 73b7db56..642a1171 100644
+--- a/keystore/java/android/security/KeyStore.java
++++ b/keystore/java/android/security/KeyStore.java
+@@ -1130,10 +1130,7 @@ public class KeyStore {
+ 
+     public int attestKey(
+             String alias, KeymasterArguments params, KeymasterCertificateChain outChain) {
+-        // Prevent Google Play Services from using key attestation for SafetyNet
+-        if (mContext.getPackageName().equals("com.google.android.gms")) {
+-            return KeymasterDefs.KM_ERROR_UNIMPLEMENTED;
+-        }
++        // Hardware key attestation left native for Strong Integrity / TrickyStore compatibility
+ 
+         CertificateChainPromise promise = new CertificateChainPromise();
+         try {
+@@ -1164,6 +1161,7 @@ public class KeyStore {
+     }
+ 
+     public int attestDeviceIds(KeymasterArguments params, KeymasterCertificateChain outChain) {
++
+         CertificateChainPromise promise = new CertificateChainPromise();
+         try {
+             mBinder.asBinder().linkToDeath(promise, 0);
+diff --git a/keystore/java/android/security/keystore/AndroidKeyStoreSpi.java b/keystore/java/android/security/keystore/AndroidKeyStoreSpi.java
+index 6dbe8628..105994a2 100644
+--- a/keystore/java/android/security/keystore/AndroidKeyStoreSpi.java
++++ b/keystore/java/android/security/keystore/AndroidKeyStoreSpi.java
+@@ -66,7 +66,6 @@ import java.util.Set;
+ 
+ import javax.crypto.SecretKey;
+ 
+-import com.android.internal.util.custom.PixelPropsUtils;
+ 
+ /**
+  * A java.security.KeyStore interface for the Android KeyStore. An instance of
+@@ -115,8 +114,6 @@ public class AndroidKeyStoreSpi extends KeyStoreSpi {
+ 
+     @Override
+     public Certificate[] engineGetCertificateChain(String alias) {
+-        PixelPropsUtils.onEngineGetCertificateChain();
+-
+         if (alias == null) {
+             throw new NullPointerException("alias == null");
+         }
+diff --git a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+index 7a652146..a5e86917 100644
+--- a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+@@ -61,6 +61,7 @@ import android.os.Looper;
+ import android.os.Message;
+ import android.os.ParcelFileDescriptor;
+ import android.os.Process;
++import android.os.RomStealth;
+ import android.os.RemoteException;
+ import android.os.SELinux;
+ import android.os.ServiceManager;
+@@ -401,18 +402,21 @@ public class SettingsProvider extends ContentProvider {
+ 
+             case Settings.CALL_METHOD_GET_GLOBAL: {
+                 Setting setting = getGlobalSetting(name);
+-                return packageValueForCallResult(setting, isTrackingGeneration(args));
++                boolean track = isTrackingGeneration(args) && !isRomStealthUncacheableKey(name);
++                return packageValueForCallResult(setting, track);
+             }
+ 
+             case Settings.CALL_METHOD_GET_SECURE: {
+                 Setting setting = getSecureSetting(name, requestingUserId,
+                         /*enableOverride=*/ true);
+-                return packageValueForCallResult(setting, isTrackingGeneration(args));
++                boolean track = isTrackingGeneration(args) && !isRomStealthUncacheableKey(name);
++                return packageValueForCallResult(setting, track);
+             }
+ 
+             case Settings.CALL_METHOD_GET_SYSTEM: {
+                 Setting setting = getSystemSetting(name, requestingUserId);
+-                return packageValueForCallResult(setting, isTrackingGeneration(args));
++                boolean track = isTrackingGeneration(args) && !isRomStealthUncacheableKey(name);
++                return packageValueForCallResult(setting, track);
+             }
+ 
+             case Settings.CALL_METHOD_PUT_CONFIG: {
+@@ -1191,10 +1195,18 @@ public class SettingsProvider extends ContentProvider {
+             String[] normalizedProjection = normalizeProjection(projection);
+             MatrixCursor result = new MatrixCursor(normalizedProjection, nameCount);
+ 
++            final boolean hideDev = isCallerInRomStealthListLocked(
++                    UserHandle.getCallingUserId(), RomStealth.KEY_HIDE_DEV_APPS);
+             // Anyone can get the global settings, so no security checks.
+             for (int i = 0; i < nameCount; i++) {
+                 String name = names.get(i);
+                 Setting setting = settingsState.getSettingLocked(name);
++                if (hideDev && isRomStealthDevGlobalKey(name)) {
++                    Setting spoofed = makeSyntheticSettingLocked(
++                            SETTINGS_TYPE_GLOBAL, UserHandle.USER_SYSTEM, name,
++                            getRomStealthDevSpoofValue(name));
++                    if (spoofed != null) setting = spoofed;
++                }
+                 appendSettingToCursor(result, setting);
+             }
+ 
+@@ -1212,6 +1224,13 @@ public class SettingsProvider extends ContentProvider {
+ 
+         // Get the value.
+         synchronized (mLock) {
++            if (isRomStealthDevGlobalKey(name) && isCallerInRomStealthListLocked(
++                    UserHandle.getCallingUserId(), RomStealth.KEY_HIDE_DEV_APPS)) {
++                Setting spoofed = makeSyntheticSettingLocked(
++                        SETTINGS_TYPE_GLOBAL, UserHandle.USER_SYSTEM, name,
++                        getRomStealthDevSpoofValue(name));
++                if (spoofed != null) return spoofed;
++            }
+             return mSettingsRegistry.getSettingLocked(SETTINGS_TYPE_GLOBAL,
+                     UserHandle.USER_SYSTEM, name);
+         }
+@@ -1335,6 +1354,10 @@ public class SettingsProvider extends ContentProvider {
+             String[] normalizedProjection = normalizeProjection(projection);
+             MatrixCursor result = new MatrixCursor(normalizedProjection, nameCount);
+ 
++            final boolean hideDev = isCallerInRomStealthListLocked(
++                    callingUserId, RomStealth.KEY_HIDE_DEV_APPS);
++            final boolean hideA11y = isCallerInRomStealthListLocked(
++                    callingUserId, RomStealth.KEY_HIDE_A11Y_APPS);
+             for (int i = 0; i < nameCount; i++) {
+                 String name = names.get(i);
+                 // Determine the owning user as some profile settings are cloned from the parent.
+@@ -1349,13 +1372,27 @@ public class SettingsProvider extends ContentProvider {
+ 
+                 // As of Android O, the SSAID is read from an app-specific entry in table
+                 // SETTINGS_FILE_SSAID, unless accessed by a system process.
+-                final Setting setting;
++                Setting setting;
+                 if (isNewSsaidSetting(name)) {
+                     setting = getSsaidSettingLocked(ssaidCallingPkg, owningUserId);
+                 } else {
+                     setting = mSettingsRegistry.getSettingLocked(SETTINGS_TYPE_SECURE, owningUserId,
+                             name);
+                 }
++                if (hideDev && (isRomStealthDevGlobalKey(name) || "mock_location".equals(name))) {
++                    Setting spoofed = makeSyntheticSettingLocked(
++                            SETTINGS_TYPE_SECURE, owningUserId, name,
++                            "mock_location".equals(name) ? "0" : getRomStealthDevSpoofValue(name));
++                    if (spoofed != null) setting = spoofed;
++                } else if (hideA11y && "accessibility_enabled".equals(name)) {
++                    Setting spoofed = makeSyntheticSettingLocked(
++                            SETTINGS_TYPE_SECURE, owningUserId, name, "0");
++                    if (spoofed != null) setting = spoofed;
++                } else if (hideA11y && "enabled_accessibility_services".equals(name)) {
++                    Setting spoofed = makeSyntheticSettingLocked(
++                            SETTINGS_TYPE_SECURE, owningUserId, name, "");
++                    if (spoofed != null) setting = spoofed;
++                }
+                 appendSettingToCursor(result, setting);
+             }
+ 
+@@ -1384,9 +1421,11 @@ public class SettingsProvider extends ContentProvider {
+         if (!isSecureSettingAccessible(name, callingUserId, owningUserId)) {
+             // This caller is not permitted to access this setting. Pretend the setting doesn't
+             // exist.
+-            SettingsState settings = mSettingsRegistry.getSettingsLocked(SETTINGS_TYPE_SECURE,
+-                    owningUserId);
+-            return settings != null ? settings.getNullSetting() : null;
++            synchronized (mLock) {
++                SettingsState settings = mSettingsRegistry.getSettingsLocked(SETTINGS_TYPE_SECURE,
++                        owningUserId);
++                return settings != null ? settings.getNullSetting() : null;
++            }
+         }
+ 
+         // As of Android O, the SSAID is read from an app-specific entry in table
+@@ -1406,8 +1445,27 @@ public class SettingsProvider extends ContentProvider {
+             }
+         }
+ 
+-        // Not the SSAID; do a straight lookup
++        // Not the SSAID; apply ROM Stealth per-app spoofs when requested
+         synchronized (mLock) {
++            if ((isRomStealthDevGlobalKey(name) || "mock_location".equals(name))
++                    && isCallerInRomStealthListLocked(owningUserId, RomStealth.KEY_HIDE_DEV_APPS)) {
++                Setting spoofed = makeSyntheticSettingLocked(
++                        SETTINGS_TYPE_SECURE, owningUserId, name,
++                        "mock_location".equals(name) ? "0" : getRomStealthDevSpoofValue(name));
++                if (spoofed != null) return spoofed;
++            }
++            if ("accessibility_enabled".equals(name)
++                    && isCallerInRomStealthListLocked(owningUserId, RomStealth.KEY_HIDE_A11Y_APPS)) {
++                Setting spoofed = makeSyntheticSettingLocked(
++                        SETTINGS_TYPE_SECURE, owningUserId, name, "0");
++                if (spoofed != null) return spoofed;
++            }
++            if ("enabled_accessibility_services".equals(name)
++                    && isCallerInRomStealthListLocked(owningUserId, RomStealth.KEY_HIDE_A11Y_APPS)) {
++                Setting spoofed = makeSyntheticSettingLocked(
++                        SETTINGS_TYPE_SECURE, owningUserId, name, "");
++                if (spoofed != null) return spoofed;
++            }
+             return mSettingsRegistry.getSettingLocked(SETTINGS_TYPE_SECURE,
+                     owningUserId, name);
+         }
+@@ -1641,6 +1699,8 @@ public class SettingsProvider extends ContentProvider {
+ 
+             String[] normalizedProjection = normalizeProjection(projection);
+             MatrixCursor result = new MatrixCursor(normalizedProjection, nameCount);
++            final boolean hideDev = isCallerInRomStealthListLocked(
++                    callingUserId, RomStealth.KEY_HIDE_DEV_APPS);
+ 
+             for (int i = 0; i < nameCount; i++) {
+                 String name = names.get(i);
+@@ -1651,6 +1711,12 @@ public class SettingsProvider extends ContentProvider {
+ 
+                 Setting setting = mSettingsRegistry.getSettingLocked(
+                         SETTINGS_TYPE_SYSTEM, owningUserId, name);
++                if (hideDev && isRomStealthDevGlobalKey(name)) {
++                    Setting spoofed = makeSyntheticSettingLocked(
++                            SETTINGS_TYPE_SYSTEM, owningUserId, name,
++                            getRomStealthDevSpoofValue(name));
++                    if (spoofed != null) setting = spoofed;
++                }
+                 appendSettingToCursor(result, setting);
+             }
+ 
+@@ -1672,8 +1738,15 @@ public class SettingsProvider extends ContentProvider {
+         // Determine the owning user as some profile settings are cloned from the parent.
+         final int owningUserId = resolveOwningUserIdForSystemSettingLocked(callingUserId, name);
+ 
+-        // Get the value.
++        // Per-app ROM Stealth: keep System store consistent with Global/Secure for dev/ADB keys
+         synchronized (mLock) {
++            if (isRomStealthDevGlobalKey(name)
++                    && isCallerInRomStealthListLocked(owningUserId, RomStealth.KEY_HIDE_DEV_APPS)) {
++                Setting spoofed = makeSyntheticSettingLocked(
++                        SETTINGS_TYPE_SYSTEM, owningUserId, name,
++                        getRomStealthDevSpoofValue(name));
++                if (spoofed != null) return spoofed;
++            }
+             return mSettingsRegistry.getSettingLocked(SETTINGS_TYPE_SYSTEM, owningUserId, name);
+         }
+     }
+@@ -1799,11 +1872,80 @@ public class SettingsProvider extends ContentProvider {
+     /**
+      * Returns {@code true} if the specified secure setting should be accessible to the caller.
+      */
++    private static boolean isRomStealthUncacheableKey(String name) {
++        return isRomStealthDevGlobalKey(name)
++                || "mock_location".equals(name)
++                || "accessibility_enabled".equals(name)
++                || "enabled_accessibility_services".equals(name)
++                || (name != null && name.startsWith(RomStealth.KEY_PREFIX));
++    }
++
++    private static boolean isRomStealthDevGlobalKey(String name) {
++        return Settings.Global.DEVELOPMENT_SETTINGS_ENABLED.equals(name)
++                || Settings.Global.ADB_ENABLED.equals(name)
++                || "adb_wifi_enabled".equals(name)
++                || "adb_port".equals(name)
++                || Settings.Global.STAY_ON_WHILE_PLUGGED_IN.equals(name)
++                || Settings.Global.USB_MASS_STORAGE_ENABLED.equals(name)
++                || Settings.Global.WAIT_FOR_DEBUGGER.equals(name)
++                || Settings.Global.DEBUG_APP.equals(name)
++                || "oem_unlock_enabled".equals(name)
++                || "verifier_verify_adb_installs".equals(name);
++    }
++
++    private static String getRomStealthDevSpoofValue(String name) {
++        if ("adb_port".equals(name)) return "-1";
++        if ("verifier_verify_adb_installs".equals(name)) return "1";
++        if (Settings.Global.DEBUG_APP.equals(name)) return "";
++        return "0";
++    }
++
++    private String[] getPackagesForUidSafe(int uid) {
++        final long identity = Binder.clearCallingIdentity();
++        try {
++            return mPackageManager.getPackagesForUid(uid);
++        } catch (RemoteException ignored) {
++            return null;
++        } finally {
++            Binder.restoreCallingIdentity(identity);
++        }
++    }
++
++    @GuardedBy("mLock")
++    private boolean isCallerInRomStealthListLocked(int userId, String listKey) {
++        final int callingUid = Binder.getCallingUid();
++        if (UserHandle.getAppId(callingUid) < Process.FIRST_APPLICATION_UID) {
++            return false;
++        }
++        Setting listSetting = mSettingsRegistry.getSettingLocked(
++                SETTINGS_TYPE_SECURE, userId, listKey);
++        if (listSetting == null || listSetting.isNull()) {
++            return false;
++        }
++        final String callingPkg = getCallingPackage();
++        final String[] uidPkgs = getPackagesForUidSafe(callingUid);
++        return RomStealth.containsAnyPackage(listSetting.getValue(), callingPkg, uidPkgs);
++    }
++
++    @GuardedBy("mLock")
++    private Setting makeSyntheticSettingLocked(int type, int userId, String name, String value) {
++        SettingsState state = mSettingsRegistry.getSettingsLocked(type, userId);
++        if (state == null) {
++            return null;
++        }
++        return state.new Setting(name, value, false, "android", null);
++    }
++
+     private boolean isSecureSettingAccessible(String name, int callingUserId,
+             int owningUserId) {
+         // Special case for location (sigh).
+         // This check is not inside the name-based checks below because this method performs checks
+         // only if the calling user ID is not the same as the owning user ID.
++        if (name != null && name.startsWith(RomStealth.KEY_PREFIX)
++                && UserHandle.getAppId(Binder.getCallingUid()) >= Process.FIRST_APPLICATION_UID) {
++            return false;
++        }
++
+         if (isLocationProvidersAllowedRestricted(name, callingUserId, owningUserId)) {
+             return false;
+         }
+diff --git a/packages/SystemUI/res-keyguard/values/dimens.xml b/packages/SystemUI/res-keyguard/values/dimens.xml
+index 506b32a3..8806e2d3 100644
+--- a/packages/SystemUI/res-keyguard/values/dimens.xml
++++ b/packages/SystemUI/res-keyguard/values/dimens.xml
+@@ -48,7 +48,7 @@
+     <!-- Slice subtitle -->
+     <dimen name="widget_label_font_size">18dp</dimen>
+     <!-- Clock without header -->
+-    <dimen name="widget_big_font_size">54dp</dimen>
++    <dimen name="widget_big_font_size">74dp</dimen>
+     <dimen name="bottom_text_spacing_digital">0dp</dimen>
+     <dimen name="title_clock_padding">4dp</dimen>
+     <!-- Clock with header -->
+diff --git a/packages/SystemUI/res/drawable/brightness_mirror_background.xml b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
+index 43c9b73a..165ead65 100644
+--- a/packages/SystemUI/res/drawable/brightness_mirror_background.xml
++++ b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
+@@ -1,20 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  ~ Copyright (C) 2014 The Android Open Source Project
+-  ~
+-  ~ Licensed under the Apache License, Version 2.0 (the "License");
+-  ~ you may not use this file except in compliance with the License.
+-  ~ You may obtain a copy of the License at
+-  ~
+-  ~      http://www.apache.org/licenses/LICENSE-2.0
+-  ~
+-  ~ Unless required by applicable law or agreed to in writing, software
+-  ~ distributed under the License is distributed on an "AS IS" BASIS,
+-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  ~ See the License for the specific language governing permissions and
+-  ~ limitations under the License
+-  -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android">
+     <solid android:color="@color/qs_background_dark" />
+-    <corners android:radius="8dp" />
++    <corners android:radius="24dp" />
+ </shape>
+diff --git a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
+index 6f6f2bf0..813e1698 100644
+--- a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
++++ b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
+@@ -1,25 +1,10 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2018 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:id="@android:id/background"
+           android:gravity="center_vertical|fill_horizontal">
+-        <shape android:shape="rectangle"
+-               android:tint="@*android:color/config_progress_background_tint">
++        <shape android:shape="rectangle">
+             <size android:height="@dimen/seek_bar_height" />
+-            <solid android:color="@color/white_disabled" />
++            <solid android:color="@color/nad12_brightness_track" />
+             <corners android:radius="@dimen/seek_bar_corner_radius" />
+         </shape>
+     </item>
+diff --git a/packages/SystemUI/res/drawable/ic_screenrecord.xml b/packages/SystemUI/res/drawable/ic_screenrecord.xml
+index 3614ab13..d4f807a4 100644
+--- a/packages/SystemUI/res/drawable/ic_screenrecord.xml
++++ b/packages/SystemUI/res/drawable/ic_screenrecord.xml
+@@ -1,28 +1,25 @@
+-<?xml version="1.0" encoding="utf-8"?>
+ <!--
+-     Copyright (C) 2020 Paranoid Android
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-          http://www.apache.org/licenses/LICENSE-2.0
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-<vector
+-    xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:sysui="http://schemas.android.com/apk/res-auto"
+-    xmlns:aapt="http://schemas.android.com/aapt"
+-    android:tint="?android:attr/colorControlNormal"
+-    android:height="24dp"
+-    android:width="24dp"
+-    android:viewportWidth="24"
+-    android:viewportHeight="24">
++Copyright (C) 2020 The Android Open Source Project
++
++   Licensed under the Apache License, Version 2.0 (the "License");
++    you may not use this file except in compliance with the License.
++    You may obtain a copy of the License at
+ 
++         http://www.apache.org/licenses/LICENSE-2.0
++
++    Unless required by applicable law or agreed to in writing, software
++    distributed under the License is distributed on an "AS IS" BASIS,
++    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++    See the License for the specific language governing permissions and
++    limitations under the License.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:width="24dp"
++        android:height="24dp"
++        android:viewportWidth="24.0"
++        android:viewportHeight="24.0"
++        android:tint="?android:attr/colorControlNormal">
+     <path
+-        android:fillColor="#ffffffff"
+-        android:pathData="M12,12m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"/>
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M12,16c-2.21,0 -4,-1.79 -4,-4c0,-2.21 1.79,-4 4,-4c2.21,0 4,1.79 4,4C16,14.21 14.21,16 12,16zM11.99,1.99c-2.22,0 -4.26,0.73 -5.92,1.96l1.44,1.44c1.28,-0.87 2.82,-1.39 4.49,-1.39c1.67,0 3.21,0.52 4.5,1.4l1.44,-1.44C16.26,2.72 14.22,1.99 11.99,1.99zM16.48,18.6c-1.28,0.87 -2.82,1.39 -4.49,1.39c-1.66,0 -3.2,-0.52 -4.47,-1.39l-1.44,1.44c1.66,1.22 3.7,1.95 5.91,1.95c2.22,0 4.26,-0.73 5.92,-1.95L16.48,18.6zM5.39,16.49c-0.88,-1.28 -1.4,-2.83 -1.4,-4.5c0,-1.66 0.52,-3.21 1.39,-4.49L3.95,6.07c-1.22,1.66 -1.95,3.7 -1.95,5.92c0,2.22 0.73,4.27 1.96,5.93L5.39,16.49zM20.04,6.08l-1.44,1.44c0.87,1.28 1.39,2.82 1.39,4.47c0,1.66 -0.52,3.2 -1.39,4.49l1.44,1.44c1.22,-1.66 1.96,-3.7 1.96,-5.92C21.99,9.78 21.26,7.73 20.04,6.08z"/>
+ </vector>
+diff --git a/packages/SystemUI/res/drawable/ic_volume_accessibility.xml b/packages/SystemUI/res/drawable/ic_volume_accessibility.xml
+index 71376d58..4af93039 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_accessibility.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_accessibility.xml
+@@ -19,7 +19,7 @@
+         android:height="24dp"
+         android:viewportWidth="24.0"
+         android:viewportHeight="24.0"
+-        android:tint="?android:attr/colorControlNormal">
++        android:tint="?android:attr/textColorPrimary">
+     <path
+         android:fillColor="#FFFFFFFF"
+         android:pathData="M20.5,6c-2.61,0.7 -5.67,1 -8.5,1s-5.89,-0.3 -8.5,-1L3,8c1.86,0.5 4,0.83 6,1v13h2v-6h2v6h2V9c2,-0.17 4.14,-0.5 6,-1l-0.5,-2zM12,6c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2z"/>
+diff --git a/packages/SystemUI/res/drawable/ic_volume_alarm.xml b/packages/SystemUI/res/drawable/ic_volume_alarm.xml
+index 771b466d..6fc2f20b 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_alarm.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_alarm.xml
+@@ -17,7 +17,8 @@
+     android:height="24dp"
+     android:width="24dp"
+     android:viewportHeight="24"
+-    android:viewportWidth="24">
++    android:viewportWidth="24"
++    android:tint="?android:attr/textColorPrimary">
+     <path
+         android:fillColor="#FFFFFF"
+         android:pathData="M13,8h-2v5.41l3.79,3.8 1.42,-1.42 -3.21,-3.2zM12,4c-4.97,0 -9,4.03 -9,9s4.03,9 9,9 9,-4.03 9,-9 -4.03,-9 -9,-9zM12,20c-3.86,0 -7,-3.14 -7,-7s3.14,-7 7,-7 7,3.14 7,7 -3.14,7 -7,7zM16.056,3.346l1.282,-1.535 4.607,3.85 -1.28,1.54zM2.056,5.654L6.663,1.81l1.28,1.536L3.338,7.19z"/>
+diff --git a/packages/SystemUI/res/drawable/ic_volume_alarm_mute.xml b/packages/SystemUI/res/drawable/ic_volume_alarm_mute.xml
+index 18e27366..730c26fb 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_alarm_mute.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_alarm_mute.xml
+@@ -18,7 +18,7 @@
+     android:viewportHeight="24.0"
+     android:viewportWidth="24.0"
+     android:width="24.0dp"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFF"
+diff --git a/packages/SystemUI/res/drawable/ic_volume_bt_sco.xml b/packages/SystemUI/res/drawable/ic_volume_bt_sco.xml
+index a28d9cf1..ba15b536 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_bt_sco.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_bt_sco.xml
+@@ -18,7 +18,7 @@
+     android:viewportHeight="24.0"
+     android:viewportWidth="24.0"
+     android:width="24.0dp"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFF"
+diff --git a/packages/SystemUI/res/drawable/ic_volume_media.xml b/packages/SystemUI/res/drawable/ic_volume_media.xml
+index c8fa3fbd..d7953bab 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_media.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_media.xml
+@@ -18,7 +18,7 @@
+     android:viewportHeight="24.0"
+     android:viewportWidth="24.0"
+     android:width="24.0dp"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFFFF"
+diff --git a/packages/SystemUI/res/drawable/ic_volume_media_bt.xml b/packages/SystemUI/res/drawable/ic_volume_media_bt.xml
+index c7a773b0..ea467c65 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_media_bt.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_media_bt.xml
+@@ -18,8 +18,8 @@
+     android:height="24dp"
+     android:viewportWidth="24"
+     android:viewportHeight="24"
+-    android:tint="?android:attr/colorControlNormal">
++    android:tint="?android:attr/textColorPrimary">
+     <path
+         android:fillColor="@android:color/white"
+-        android:pathData="M9,3l0.01,10.55C8.41,13.21 7.73,13 7.01,13C4.79,13 3,14.79 3,17c0,2.21 1.79,4 4.01,4S11,19.21 11,17V7h4V3H9zM7.01,19c-1.1,0 -2,-0.9 -2,-2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2C9.01,18.1 8.11,19 7.01,19zM21,12.43L17.57,9h-0.6v4.55l-2.75,-2.75l-0.85,0.85L16.73,15l-3.35,3.35l0.85,0.85l2.75,-2.75V21h0.6L21,17.57L18.42,15L21,12.43zM18.17,11.3l1.13,1.13l-1.13,1.13V11.3zM19.3,17.57l-1.13,1.13v-2.26L19.3,17.57z"/>
++        android:pathData="M9 3l0.01 10.55c-0.6-0.34-1.28-0.55-2-0.55C4.79 13 3 14.79 3 17s1.79 4 4.01 4S11 19.21 11 17V7h4V3H9zm12 9.43L17.57 9h-0.6v4.55l-2.75-2.75-0.85 0.85 L16.73 15l-3.35 3.35 0.85 0.85 2.75-2.75V21h0.6L21 17.57 18.42 15 21 12.43zm-2.83-1.13l1.13 1.13-1.13 1.13V11.3zm1.13 6.27l-1.13 1.13v-2.26l1.13 1.13z" />
+ </vector>
+\ No newline at end of file
+diff --git a/packages/SystemUI/res/drawable/ic_volume_media_bt_mute.xml b/packages/SystemUI/res/drawable/ic_volume_media_bt_mute.xml
+index d9ee960e..f01e49fb 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_media_bt_mute.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_media_bt_mute.xml
+@@ -18,8 +18,8 @@
+     android:height="24dp"
+     android:viewportWidth="24"
+     android:viewportHeight="24"
+-    android:tint="?android:attr/colorControlNormal">
++    android:tint="?android:attr/textColorPrimary">
+     <path
+         android:fillColor="@android:color/white"
+-        android:pathData="M9,6.17L9,3h6v4h-4v1.17L9,6.17zM19.42,15L22,17.57l-0.8,0.8l-6.78,-6.78l0.8,-0.8l2.75,2.75V9h0.6L22,12.43L19.42,15zM19.17,13.55l1.13,-1.13l-1.13,-1.13V13.55zM17.21,17.21l3.98,3.98l-1.41,1.41l-3.98,-3.98l-0.58,0.58l-0.85,-0.85l0.58,-0.58L11,13.83V17c0,2.21 -1.78,4 -3.99,4S3,19.21 3,17c0,-2.21 1.79,-4 4.01,-4c0.73,0 1.41,0.21 2,0.55l0,-1.72L1.39,4.22l1.41,-1.41l13.56,13.56L17.21,17.21zM9.01,17c0,-1.1 -0.9,-2 -2,-2s-2,0.9 -2,2c0,1.1 0.9,2 2,2S9.01,18.1 9.01,17z"/>
++        android:pathData="M9 6.17V3h6v4h-4v1.17l-2-2zM19.42 15L22 17.57l-0.8 0.8 -6.78-6.78 0.8 -0.8 2.75 2.75V9h0.6L22 12.43 19.42 15zm-0.25-1.45l1.13-1.13-1.13-1.13v2.26zm-1.96 3.66l3.98 3.98-1.41 1.41-3.98-3.98-0.58 0.58 -0.85-0.85 0.58 -0.58L11 13.83V17c0 2.21-1.78 4-3.99 4S3 19.21 3 17s1.79-4 4.01-4c0.73 0 1.41 0.21 2 0.55v-1.72L1.39 4.22 2.8 2.81l13.56 13.56 0.85 0.84z" />
+ </vector>
+\ No newline at end of file
+diff --git a/packages/SystemUI/res/drawable/ic_volume_media_mute.xml b/packages/SystemUI/res/drawable/ic_volume_media_mute.xml
+index ba6e828d..12837b5c 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_media_mute.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_media_mute.xml
+@@ -18,7 +18,7 @@
+     android:viewportHeight="24.0"
+     android:viewportWidth="24.0"
+     android:width="24.0dp"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFFFF"
+diff --git a/packages/SystemUI/res/drawable/ic_volume_odi_captions.xml b/packages/SystemUI/res/drawable/ic_volume_odi_captions.xml
+index 719b7021..946c137e 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_odi_captions.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_odi_captions.xml
+@@ -17,7 +17,8 @@
+     android:width="24dp"
+     android:height="24dp"
+     android:viewportWidth="24"
+-    android:viewportHeight="24">
++    android:viewportHeight="24"
++    android:tint="?android:attr/textColorPrimary">
+     <path
+         android:fillColor="#FF000000"
+         android:pathData="M20,4L4,4c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2L22,6c0,-1.1 -0.9,-2 -2,-2zM20,18L4,18L4,6h16v12zM6,10h2v2L6,12zM6,14h8v2L6,16zM16,14h2v2h-2zM10,10h8v2h-8z"/>
+diff --git a/packages/SystemUI/res/drawable/ic_volume_odi_captions_disabled.xml b/packages/SystemUI/res/drawable/ic_volume_odi_captions_disabled.xml
+index 953d4fef..5af38e4e 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_odi_captions_disabled.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_odi_captions_disabled.xml
+@@ -17,7 +17,8 @@
+     android:width="24dp"
+     android:height="24dp"
+     android:viewportWidth="24"
+-    android:viewportHeight="24">
++    android:viewportHeight="24"
++    android:tint="?android:attr/textColorPrimary">
+     <path
+         android:fillColor="#FF000000"
+         android:pathData="M18,10l-5.18,0l2,2l3.18,0z"/>
+diff --git a/packages/SystemUI/res/drawable/ic_volume_ringer.xml b/packages/SystemUI/res/drawable/ic_volume_ringer.xml
+index 42eb7b7f..998344f0 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_ringer.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_ringer.xml
+@@ -18,7 +18,7 @@
+     android:width="24dp"
+     android:viewportHeight="24"
+     android:viewportWidth="24"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFFFF"
+diff --git a/packages/SystemUI/res/drawable/ic_volume_ringer_mute.xml b/packages/SystemUI/res/drawable/ic_volume_ringer_mute.xml
+index 9cb7ca36..064e239d 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_ringer_mute.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_ringer_mute.xml
+@@ -18,7 +18,7 @@
+     android:viewportHeight="24"
+     android:viewportWidth="24"
+     android:width="24dp"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFFFF"
+diff --git a/packages/SystemUI/res/drawable/ic_volume_system.xml b/packages/SystemUI/res/drawable/ic_volume_system.xml
+index 71eed34e..ad3d8817 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_system.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_system.xml
+@@ -18,7 +18,7 @@
+     android:viewportHeight="24.0"
+     android:viewportWidth="24.0"
+     android:width="24.0dp"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFF"
+diff --git a/packages/SystemUI/res/drawable/ic_volume_system_mute.xml b/packages/SystemUI/res/drawable/ic_volume_system_mute.xml
+index baad92ab..c68f5872 100644
+--- a/packages/SystemUI/res/drawable/ic_volume_system_mute.xml
++++ b/packages/SystemUI/res/drawable/ic_volume_system_mute.xml
+@@ -18,7 +18,7 @@
+     android:viewportHeight="24.0"
+     android:viewportWidth="24.0"
+     android:width="24.0dp"
+-    android:tint="?android:attr/colorControlNormal" >
++    android:tint="?android:attr/textColorPrimary" >
+ 
+     <path
+         android:fillColor="#FFFFFF"
+diff --git a/packages/SystemUI/res/drawable/qs_background_primary.xml b/packages/SystemUI/res/drawable/qs_background_primary.xml
+index dd74cadd..2a340a71 100644
+--- a/packages/SystemUI/res/drawable/qs_background_primary.xml
++++ b/packages/SystemUI/res/drawable/qs_background_primary.xml
+@@ -16,6 +16,6 @@
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+         <solid android:color="@color/qs_background_dark"/>
+-        <corners android:radius="?android:attr/dialogCornerRadius" />
++        <corners android:radius="28dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/drawable/stat_sys_alarm.xml b/packages/SystemUI/res/drawable/stat_sys_alarm.xml
+index cada0434..b9bebec5 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_alarm.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_alarm.xml
+@@ -16,6 +16,6 @@
+ */
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:insetLeft="1.5dp"
+-    android:insetRight="1.5dp"
++    android:insetLeft="2.5dp"
++    android:insetRight="2.5dp"
+     android:drawable="@drawable/ic_alarm" />
+diff --git a/packages/SystemUI/res/drawable/stat_sys_alarm_dim.xml b/packages/SystemUI/res/drawable/stat_sys_alarm_dim.xml
+index 9a3d2a04..cf1119d8 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_alarm_dim.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_alarm_dim.xml
+@@ -14,6 +14,6 @@
+     limitations under the License.
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:insetLeft="1.5dp"
+-    android:insetRight="1.5dp"
++    android:insetLeft="2.5dp"
++    android:insetRight="2.5dp"
+     android:drawable="@drawable/ic_alarm_dim" />
+diff --git a/packages/SystemUI/res/drawable/stat_sys_headset.xml b/packages/SystemUI/res/drawable/stat_sys_headset.xml
+index 8a0534f9..361c6659 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_headset.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_headset.xml
+@@ -14,6 +14,6 @@
+     limitations under the License.
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:insetLeft="2dp"
+-    android:insetRight="2dp"
++    android:insetLeft="2.5dp"
++    android:insetRight="2.5dp"
+     android:drawable="@drawable/ic_headset" />
+diff --git a/packages/SystemUI/res/drawable/stat_sys_headset_mic.xml b/packages/SystemUI/res/drawable/stat_sys_headset_mic.xml
+index a7d496b6..b424caa6 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_headset_mic.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_headset_mic.xml
+@@ -14,6 +14,6 @@
+     limitations under the License.
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:insetLeft="2dp"
+-    android:insetRight="2dp"
++    android:insetLeft="2.5dp"
++    android:insetRight="2.5dp"
+     android:drawable="@drawable/ic_headset_mic" />
+diff --git a/packages/SystemUI/res/drawable/stat_sys_hotspot.xml b/packages/SystemUI/res/drawable/stat_sys_hotspot.xml
+index 808ebacc..361b00ae 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_hotspot.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_hotspot.xml
+@@ -14,6 +14,6 @@ Copyright (C) 2017 The Android Open Source Project
+     limitations under the License.
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:insetLeft="2dp"
+-    android:insetRight="1.5dp"
++    android:insetLeft="2.5dp"
++    android:insetRight="2.5dp"
+     android:drawable="@drawable/ic_hotspot" />
+diff --git a/packages/SystemUI/res/drawable/stat_sys_rotate_landscape.xml b/packages/SystemUI/res/drawable/stat_sys_rotate_landscape.xml
+index 86c884d6..58ed7e66 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_rotate_landscape.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_rotate_landscape.xml
+@@ -15,8 +15,8 @@
+      limitations under the License.
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:insetLeft="2dp"
+-    android:insetRight="2dp">
++    android:insetLeft="2.5dp"
++    android:insetRight="2.5dp">
+     <vector
+         android:height="17dp"
+         android:width="17dp"
+diff --git a/packages/SystemUI/res/drawable/stat_sys_rotate_portrait.xml b/packages/SystemUI/res/drawable/stat_sys_rotate_portrait.xml
+index ffab0cbf..b63ffe04 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_rotate_portrait.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_rotate_portrait.xml
+@@ -15,8 +15,8 @@
+      limitations under the License.
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:insetLeft="2dp"
+-    android:insetRight="2dp">
++    android:insetLeft="2.5dp"
++    android:insetRight="2.5dp">
+     <vector
+         android:height="17dp"
+         android:width="17dp"
+diff --git a/packages/SystemUI/res/drawable/stat_sys_sensors_off.xml b/packages/SystemUI/res/drawable/stat_sys_sensors_off.xml
+index 9ef468ca..ca8f9931 100644
+--- a/packages/SystemUI/res/drawable/stat_sys_sensors_off.xml
++++ b/packages/SystemUI/res/drawable/stat_sys_sensors_off.xml
+@@ -15,8 +15,8 @@
+ -->
+ 
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:insetLeft="2.5dp"
+-        android:insetRight="2.5dp"
++        android:insetLeft="3dp"
++        android:insetRight="3dp"
+         android:width="17dp"
+         android:height="17dp"
+         android:viewportWidth="24.0"
+diff --git a/packages/SystemUI/res/layout/qs_customize_tile_divider.xml b/packages/SystemUI/res/layout/qs_customize_tile_divider.xml
+index 0d932acb..19c2fc84 100644
+--- a/packages/SystemUI/res/layout/qs_customize_tile_divider.xml
++++ b/packages/SystemUI/res/layout/qs_customize_tile_divider.xml
+@@ -18,8 +18,5 @@
+ <View
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:layout_marginStart="16dp"
+-    android:layout_marginEnd="16dp"
+-    android:background="?android:attr/listDivider"
++    android:layout_height="32dp"
+     android:importantForAccessibility="no" />
+diff --git a/packages/SystemUI/res/layout/qs_footer_impl.xml b/packages/SystemUI/res/layout/qs_footer_impl.xml
+index f3db7413..f26fc752 100644
+--- a/packages/SystemUI/res/layout/qs_footer_impl.xml
++++ b/packages/SystemUI/res/layout/qs_footer_impl.xml
+@@ -85,7 +85,7 @@
+                 android:id="@android:id/edit"
+                 android:layout_width="@dimen/qs_footer_action_button_size"
+                 android:layout_height="@dimen/qs_footer_action_button_size"
+-                android:background="?android:attr/selectableItemBackgroundBorderless"
++                android:background="@drawable/nad12_qs_footer_chip"
+                 android:clickable="true"
+                 android:clipToPadding="false"
+                 android:contentDescription="@string/accessibility_quick_settings_edit"
+@@ -144,7 +144,7 @@
+                 android:clickable="true"
+                 android:clipToPadding="false"
+                 android:focusable="true"
+-                android:background="?android:attr/selectableItemBackgroundBorderless"
++                android:background="@drawable/nad12_qs_footer_chip"
+                 android:src="@drawable/ic_settings_memory"
+                 android:tint="?android:attr/colorForeground"
+                 android:contentDescription="@string/accessibility_quick_settings_running_services" />
+@@ -163,7 +163,7 @@
+                     android:layout_height="match_parent"
+                     android:layout_gravity="center"
+                     android:padding="@dimen/qs_footer_icon_padding"
+-                    android:background="@drawable/ripple_drawable"
++                    android:background="@drawable/nad12_qs_footer_chip"
+                     android:contentDescription="@string/accessibility_quick_settings_settings"
+                     android:src="@drawable/ic_settings"
+                     android:scaleType="centerInside"
+diff --git a/packages/SystemUI/res/layout/qs_tile_label.xml b/packages/SystemUI/res/layout/qs_tile_label.xml
+index 3b839aee..8586a2f4 100644
+--- a/packages/SystemUI/res/layout/qs_tile_label.xml
++++ b/packages/SystemUI/res/layout/qs_tile_label.xml
+@@ -1,40 +1,29 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2016 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-    http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+ <com.android.systemui.qs.tileimpl.ButtonRelativeLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:clipChildren="false"
+     android:clipToPadding="false"
+-    android:minHeight="48dp"
+-    android:paddingTop="12dp">
++    android:gravity="center_vertical|start"
++    android:minHeight="0dp"
++    android:paddingTop="0dp">
++
+     <LinearLayout
+         android:id="@+id/label_group"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:layout_alignParentTop="true"
+-        android:gravity="center"
++        android:gravity="start|center_vertical"
+         android:clipChildren="false"
+         android:clipToPadding="false"
+         android:orientation="horizontal">
++
+         <Space
+             android:id="@+id/expand_space"
+-            android:layout_width="20dp"
+-            android:layout_height="0dp" />
++            android:layout_width="0dp"
++            android:layout_height="0dp"
++            android:visibility="gone" />
+ 
+         <TextView
+             android:id="@+id/tile_label"
+@@ -43,23 +32,26 @@
+             android:layout_weight="1"
+             android:clickable="false"
+             android:padding="0dp"
+-            android:gravity="center"
+-            android:ellipsize="marquee"
+-            android:textAppearance="@style/TextAppearance.QS.TileLabel"/>
++            android:gravity="start|center_vertical"
++            android:singleLine="true"
++            android:ellipsize="end"
++            android:textStyle="bold"
++            android:textSize="13.5sp"
++            android:textAppearance="@style/TextAppearance.QS.TileLabel" />
+ 
+-        <ImageView android:id="@+id/restricted_padlock"
++        <ImageView
++            android:id="@+id/restricted_padlock"
+             android:layout_width="@dimen/qs_tile_text_size"
+             android:layout_height="match_parent"
+-            android:paddingBottom="@dimen/qs_tile_text_size"
+             android:src="@drawable/ic_info"
+-            android:layout_marginLeft="@dimen/restricted_padlock_pading"
++            android:layout_marginStart="@dimen/restricted_padlock_pading"
+             android:scaleType="centerInside"
+             android:visibility="gone" />
+ 
+         <ImageView
+             android:id="@+id/expand_indicator"
+             android:layout_marginStart="2dp"
+-            android:layout_width="18dp"
++            android:layout_width="16dp"
+             android:layout_height="match_parent"
+             android:src="@drawable/qs_dual_tile_caret"
+             android:visibility="gone" />
+@@ -67,19 +59,21 @@
+ 
+     <TextView
+         android:id="@+id/app_label"
+-        android:layout_width="wrap_content"
++        android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:layout_alignStart="@id/label_group"
+         android:layout_alignEnd="@id/label_group"
+         android:layout_below="@id/label_group"
++        android:layout_marginTop="1dp"
+         android:clickable="false"
+-        android:ellipsize="marquee"
++        android:ellipsize="end"
+         android:singleLine="true"
+         android:padding="0dp"
+         android:visibility="gone"
+-        android:gravity="center"
++        android:gravity="start|center_vertical"
++        android:textSize="11.5sp"
+         android:textAppearance="@style/TextAppearance.QS.TileLabel.Secondary"
+-        android:textColor="?android:attr/textColorSecondary"/>
++        android:textColor="?android:attr/textColorSecondary" />
+ 
+     <View
+         android:id="@+id/underline"
+@@ -91,6 +85,6 @@
+         android:layout_below="@id/label_group"
+         android:visibility="gone"
+         android:alpha="?android:attr/disabledAlpha"
+-        android:background="?android:attr/colorForeground"/>
++        android:background="?android:attr/colorForeground" />
+ 
+ </com.android.systemui.qs.tileimpl.ButtonRelativeLayout>
+diff --git a/packages/SystemUI/res/layout/qs_user_detail.xml b/packages/SystemUI/res/layout/qs_user_detail.xml
+index 91d3a535..1aec296f 100644
+--- a/packages/SystemUI/res/layout/qs_user_detail.xml
++++ b/packages/SystemUI/res/layout/qs_user_detail.xml
+@@ -22,6 +22,6 @@
+         xmlns:sysui="http://schemas.android.com/apk/res-auto"
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+-        sysui:verticalSpacing="4dp"
++        sysui:verticalSpacing="20dp"
+         sysui:horizontalSpacing="4dp"
+         style="@style/UserDetailView" />
+\ No newline at end of file
+diff --git a/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml b/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
+index a7acefb5..ae0cf771 100644
+--- a/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
++++ b/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
+@@ -1,43 +1,32 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2012 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:systemui="http://schemas.android.com/apk/res-auto"
+     android:layout_height="wrap_content"
+     android:layout_width="match_parent"
+     android:layout_gravity="center_vertical"
++    android:gravity="center_vertical"
+     android:paddingLeft="0dp"
++    android:paddingTop="4dp"
+     android:paddingRight="0dp"
++    android:paddingBottom="4dp"
+     style="@style/BrightnessDialogContainer">
+ 
+     <ImageButton
+         android:id="@+id/brightness_left"
+-        android:layout_width="36dp"
+-        android:layout_height="48dp"
+-        android:layout_gravity="center_vertical"
+-        android:layout_marginStart="16dp"
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone"
+         android:src="@drawable/ic_brightness_left"
+-        android:background="?android:attr/selectableItemBackgroundBorderless"
+         android:contentDescription="@null" />
+ 
+     <com.android.systemui.settings.ToggleSliderView
+         android:id="@+id/brightness_slider"
+         android:layout_width="0dp"
+-        android:layout_height="48dp"
++        android:layout_height="44dp"
+         android:layout_gravity="center_vertical"
+         android:layout_weight="1"
++        android:layout_marginStart="16dp"
++        android:layout_marginEnd="10dp"
+         android:paddingLeft="0dp"
+         android:paddingRight="0dp"
+         android:contentDescription="@string/accessibility_brightness"
+@@ -46,22 +35,20 @@
+ 
+     <ImageButton
+         android:id="@+id/brightness_right"
+-        android:layout_width="36dp"
+-        android:layout_height="48dp"
+-        android:layout_marginEnd="16dp"
+-        android:layout_gravity="center_vertical"
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone"
+         android:src="@drawable/ic_brightness_right"
+-        android:background="?android:attr/selectableItemBackgroundBorderless"
+         android:contentDescription="@null" />
+ 
+     <ImageButton
+         android:id="@+id/brightness_icon"
+-        android:layout_width="36dp"
+-        android:layout_height="48dp"
++        android:layout_width="42dp"
++        android:layout_height="42dp"
+         android:layout_gravity="center_vertical"
+-        android:layout_marginStart="0dp"
+         android:layout_marginEnd="16dp"
+-        android:background="?android:attr/selectableItemBackgroundBorderless"
++        android:padding="8dp"
++        android:background="@drawable/nad12_qs_footer_chip"
+         android:src="@drawable/ic_qs_brightness_auto_off"
+         android:contentDescription="@null" />
+ 
+diff --git a/packages/SystemUI/res/values-night/colors.xml b/packages/SystemUI/res/values-night/colors.xml
+index 3da8da8e..7aff4cb1 100644
+--- a/packages/SystemUI/res/values-night/colors.xml
++++ b/packages/SystemUI/res/values-night/colors.xml
+@@ -22,7 +22,7 @@
+ 
+     <!-- The color of the legacy notifications with customs backgrounds (gingerbread and lollipop.)
+     It's fine to override this color since at that point the shade was dark. -->
+-    <color name="notification_legacy_background_color">@*android:color/notification_material_background_color</color>
++    <color name="notification_legacy_background_color">@color/GM2_grey_900</color>
+ 
+     <!-- The color of the material notification background when dimmed -->
+     <color name="notification_material_background_dimmed_color">#aa000000</color>
+@@ -78,7 +78,7 @@
+     <color name="global_actions_alert_text">@color/GM2_red_300</color>
+ 
+     <!-- Biometric dialog colors -->
+-    <color name="biometric_dialog_gray">#ff888888</color>
++    <color name="biometric_dialog_gray">#ffcccccc</color>
+     <color name="biometric_dialog_accent">@*android:color/accent_device_default_dark</color>
+     <color name="biometric_dialog_error">#fff28b82</color> <!-- red 300 -->
+ 
+diff --git a/packages/SystemUI/res/values-night/du_colors.xml b/packages/SystemUI/res/values-night/du_colors.xml
+index a2a60f56..e9f0bb1c 100644
+--- a/packages/SystemUI/res/values-night/du_colors.xml
++++ b/packages/SystemUI/res/values-night/du_colors.xml
+@@ -14,12 +14,12 @@
+ <resources>
+ 
+     <!-- QS date color-->
+-    <color name="qs_date_color">#FFFFFFFF</color>
++    <color name="qs_date_color">#FFF1F4F9</color>
+ 
+     <color name="recents_dismiss_all_background_color">@color/GM2_grey_900</color>
+     <color name="recents_dismiss_all_background_color_ripple">#555555</color>
+     <color name="recents_dismiss_all_icon_color">@android:color/white</color>
+-    <color name="brightness_slider_background">@*android:color/notification_material_background_color</color>
+-    <color name="brightness_slider_icons">@android:color/white</color>
++    <color name="brightness_slider_background">#FF252A34</color>
++    <color name="brightness_slider_icons">#FFF1F4F9</color>
+     <color name="brightness_slider_progress">?android:attr/colorAccent</color>
+ </resources>
+diff --git a/packages/SystemUI/res/values/colors.xml b/packages/SystemUI/res/values/colors.xml
+index 7464697b..cd68ca51 100644
+--- a/packages/SystemUI/res/values/colors.xml
++++ b/packages/SystemUI/res/values/colors.xml
+@@ -91,7 +91,7 @@
+     <!-- The "inside" of a notification, reached via longpress -->
+     <color name="notification_guts_bg_color">@color/GM2_grey_50</color>
+ 
+-    <color name="notification_guts_link_icon_tint">@color/GM2_grey_700</color>
++    <color name="notification_guts_link_icon_tint">@*android:color/accent_device_default</color>
+     <color name="notification_guts_sub_text_color">@color/GM2_grey_700</color>
+     <color name="notification_guts_header_text_color">@color/GM2_grey_900</color>
+     <color name="notification_silence_color">#FF32c1de</color>
+@@ -163,10 +163,10 @@
+ 
+     <color name="zen_introduction">#ffffffff</color>
+ 
+-    <color name="smart_reply_button_text">@color/GM2_grey_700</color>
++    <color name="smart_reply_button_text">@*android:color/notification_primary_text_color_light</color>
+     <color name="smart_reply_button_text_dark_bg">@*android:color/notification_primary_text_color_dark</color>
+     <color name="smart_reply_button_background">#ffffffff</color>
+-    <color name="smart_reply_button_stroke">#ffdadce0</color>
++    <color name="smart_reply_button_stroke">@*android:color/accent_device_default</color>
+ 
+     <!-- Biometric dialog colors -->
+     <color name="biometric_dialog_dim_color">#80000000</color>              <!-- 50% black -->
+@@ -198,7 +198,7 @@
+     <color name="GM2_grey_900">#202124</color>
+ 
+     <color name="GM2_red_300">#F28B82</color>
+-    <color name="GM2_red_500">#B71C1C</color>
++    <color name="GM2_red_500">#EA4335</color>
+     <color name="GM2_red_700">#C5221F</color>
+ 
+     <color name="GM2_blue_200">#AECBFA</color>
+diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
+index 5d823ad6..2fd3bf8a 100644
+--- a/packages/SystemUI/res/values/dimens.xml
++++ b/packages/SystemUI/res/values/dimens.xml
+@@ -425,10 +425,10 @@
+     <!-- The size of the gesture span needed to activate the "pull" notification expansion -->
+     <dimen name="pull_span_min">25dp</dimen>
+ 
+-    <dimen name="qs_tile_height">106dp</dimen>
+-    <dimen name="qs_tile_layout_margin_side">6dp</dimen>
++    <dimen name="qs_tile_height">68dp</dimen>
++    <dimen name="qs_tile_layout_margin_side">12dp</dimen>
+     <dimen name="qs_tile_margin_horizontal">10dp</dimen>
+-    <dimen name="qs_tile_margin_vertical">12dp</dimen>
++    <dimen name="qs_tile_margin_vertical">10dp</dimen>
+     <dimen name="qs_tile_margin_top_bottom">12dp</dimen>
+     <dimen name="qs_tile_margin_top_bottom_negative">-12dp</dimen>
+     <!-- The height of the qs customize header. Should be
+@@ -436,7 +436,7 @@
+          (Toolbar_minWidth (56dp) + qs_tile_margin_top_bottom (12dp))
+     -->
+     <dimen name="qs_customize_header_min_height">46dp</dimen>
+-    <dimen name="qs_tile_margin_top">14dp</dimen>
++    <dimen name="qs_tile_margin_top">12dp</dimen>
+     <dimen name="qs_tile_background_size">48dp</dimen>
+     <dimen name="qs_quick_tile_size">50dp</dimen>
+     <dimen name="qs_quick_tile_padding">12dp</dimen>
+@@ -515,8 +515,8 @@
+     <!-- Padding between subtitles and the following text in the QSFooter dialog -->
+     <dimen name="qs_footer_dialog_subtitle_padding">20dp</dimen>
+ 
+-    <dimen name="seek_bar_height">3dp</dimen>
+-    <dimen name="seek_bar_corner_radius">3dp</dimen>
++    <dimen name="seek_bar_height">36dp</dimen>
++    <dimen name="seek_bar_corner_radius">18dp</dimen>
+ 
+     <!-- Zen mode panel: condition item button padding -->
+     <dimen name="zen_mode_condition_detail_button_padding">8dp</dimen>
+@@ -985,7 +985,7 @@
+     <dimen name="smart_reply_button_font_size">14sp</dimen>
+     <dimen name="smart_reply_button_line_spacing_extra">6sp</dimen> <!-- Total line height 20sp. -->
+     <!-- Corner radius = half of min_height to create rounded sides. -->
+-    <dimen name="smart_reply_button_corner_radius">24dp</dimen>
++    <dimen name="smart_reply_button_corner_radius">8dp</dimen>
+     <dimen name="smart_action_button_icon_size">18dp</dimen>
+     <dimen name="smart_action_button_icon_padding">8dp</dimen>
+ 
+@@ -1080,7 +1080,7 @@
+     <!-- Icon size of Ongoing App Ops chip -->
+     <dimen name="ongoing_appops_chip_icon_size">@dimen/status_bar_icon_drawing_size</dimen>
+     <!-- Radius of Ongoing App Ops chip corners -->
+-    <dimen name="ongoing_appops_chip_bg_corner_radius">16dp</dimen>
++    <dimen name="ongoing_appops_chip_bg_corner_radius">28dp</dimen>
+ 
+ 
+     <!-- How much each bubble is elevated. -->
+diff --git a/packages/SystemUI/res/values/du_colors.xml b/packages/SystemUI/res/values/du_colors.xml
+index ec3d93bb..e59faa2a 100644
+--- a/packages/SystemUI/res/values/du_colors.xml
++++ b/packages/SystemUI/res/values/du_colors.xml
+@@ -34,7 +34,7 @@
+     <color name="system_dark_accent">@*android:color/accent_device_default_dark</color>
+ 
+     <!-- QS date color-->
+-    <color name="qs_date_color">#FF4C4C4C</color>
++    <color name="qs_date_color">#FFF1F4F9</color>
+ 
+     <!-- Partial screenshot -->
+     <color name="screenshot_partial_layout_background">#20000000</color>
+@@ -46,7 +46,7 @@
+     
+     <!-- Color of the FOD view -->
+     <color name="config_fodColorBackground">#20000000</color>
+-    <color name="brightness_slider_background">#f2f2f2</color>
+-    <color name="brightness_slider_icons">@android:color/black</color>
++    <color name="brightness_slider_background">#FFE9EEF6</color>
++    <color name="brightness_slider_icons">#FF191C20</color>
+     <color name="brightness_slider_progress">?android:attr/colorAccent</color>
+ </resources>
+diff --git a/packages/SystemUI/res/values/du_dimens.xml b/packages/SystemUI/res/values/du_dimens.xml
+index cc2b141f..0e817f4d 100644
+--- a/packages/SystemUI/res/values/du_dimens.xml
++++ b/packages/SystemUI/res/values/du_dimens.xml
+@@ -119,6 +119,7 @@
+     <dimen name="status_bar_battery_bigcircle_icon_height">20.5dp</dimen>
+     <!-- Width of the big battery circle icon in the status bar. -->
+     <dimen name="status_bar_battery_bigcircle_icon_width">20.5dp</dimen>
++    <dimen name="status_bar_battery_ios27_duo_size">21.5dp</dimen>
+ 
+     <dimen name="data_usage_padding_start">4dp</dimen>
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java b/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java
+index e2f89062..f6190fbc 100644
+--- a/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java
++++ b/packages/SystemUI/src/com/android/systemui/BatteryMeterView.java
+@@ -37,8 +37,11 @@ import android.os.Handler;
+ import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.text.TextUtils;
++import android.telephony.SubscriptionInfo;
+ import android.util.ArraySet;
+ import android.util.AttributeSet;
++import android.util.SparseArray;
++import android.util.SparseIntArray;
+ import android.util.TypedValue;
+ import android.view.Gravity;
+ import android.view.LayoutInflater;
+@@ -53,6 +56,7 @@ import androidx.annotation.StyleRes;
+ import com.android.settingslib.Utils;
+ import com.android.settingslib.graph.CircleBatteryDrawable;
+ import com.android.settingslib.graph.FullCircleBatteryDrawable;
++import com.android.settingslib.graph.SignalDrawable;
+ import com.android.settingslib.graph.ThemedBatteryDrawable;
+ import com.android.settingslib.graph.RLandscapeBatteryDrawable;
+ import com.android.settingslib.graph.LandscapeBatteryDrawable;
+@@ -68,6 +72,8 @@ import com.android.systemui.statusbar.policy.BatteryController;
+ import com.android.systemui.statusbar.policy.BatteryController.BatteryStateChangeCallback;
+ import com.android.systemui.statusbar.policy.ConfigurationController;
+ import com.android.systemui.statusbar.policy.ConfigurationController.ConfigurationListener;
++import com.android.systemui.statusbar.policy.NetworkController;
++import com.android.systemui.statusbar.policy.WifiIcons;
+ import com.android.systemui.util.Utils.DisableStateTracker;
+ 
+ import java.io.FileDescriptor;
+@@ -75,6 +81,7 @@ import java.io.PrintWriter;
+ import java.lang.annotation.Retention;
+ import java.text.NumberFormat;
+ import java.util.ArrayList;
++import java.util.List;
+ 
+ public class BatteryMeterView extends LinearLayout implements
+         BatteryStateChangeCallback, DarkReceiver, ConfigurationListener {
+@@ -101,6 +108,7 @@ public class BatteryMeterView extends LinearLayout implements
+     private static final int BATTERY_STYLE_HIDDEN = 11;
+     private static final int BATTERY_STYLE_BIG_CIRCLE = 12;
+     private static final int BATTERY_STYLE_BIG_DOTTED_CIRCLE = 13;
++    public static final int BATTERY_STYLE_IOS27_DUO = 14;
+ 
+     private static final int BATTERY_PERCENT_HIDDEN = 0;
+     private static final int BATTERY_PERCENT_SHOW_INSIDE = 1;
+@@ -108,6 +116,11 @@ public class BatteryMeterView extends LinearLayout implements
+ 
+     private final CircleBatteryDrawable mCircleDrawable;
+     private final FullCircleBatteryDrawable mFullCircleDrawable;
++    private final Ios27DuoDrawable mIos27DuoDrawable;
++    private NetworkController mNetworkController;
++    private boolean mDuoSignalRegistered;
++    private final SparseIntArray mDuoMobileLevels = new SparseIntArray();
++    private final SparseArray<String> mDuoMobileTypes = new SparseArray<>();
+     private final ThemedBatteryDrawable mThemedDrawable;
+     private final RLandscapeBatteryDrawable mRLandscapeDrawable;
+     private final LandscapeBatteryDrawable mLandscapeDrawable;
+@@ -128,7 +141,7 @@ public class BatteryMeterView extends LinearLayout implements
+     private int mShowPercentMode = MODE_DEFAULT;
+ 
+     private boolean mCharging;
+-    public int mBatteryStyle = BATTERY_STYLE_PORTRAIT;
++    public int mBatteryStyle = BATTERY_STYLE_IOS27_DUO;
+     public int mShowBatteryPercent;
+     public boolean mLeftBatteryPercent;
+ 
+@@ -173,6 +186,7 @@ public class BatteryMeterView extends LinearLayout implements
+         mLandscapeDrawableStyleB = new LandscapeBatteryDrawableStyleB(context, frameColor);
+         mCircleDrawable = new CircleBatteryDrawable(context, frameColor);
+         mFullCircleDrawable = new FullCircleBatteryDrawable(context, frameColor);
++        mIos27DuoDrawable = new Ios27DuoDrawable(context);
+         atts.recycle();
+ 
+         mSettingObserver = new SettingObserver(new Handler(context.getMainLooper()));
+@@ -295,8 +309,9 @@ public class BatteryMeterView extends LinearLayout implements
+     }
+ 
+     private void updateSbBatteryStyle() {
+-        mBatteryStyle = Settings.System.getInt(mContext.getContentResolver(),
+-                Settings.System.STATUS_BAR_BATTERY_STYLE, BATTERY_STYLE_LANDSCAPE);
++        mBatteryStyle = Settings.System.getIntForUser(mContext.getContentResolver(),
++                Settings.System.STATUS_BAR_BATTERY_STYLE, BATTERY_STYLE_IOS27_DUO,
++                UserHandle.USER_CURRENT);
+         updateBatteryStyle();
+         updateVisibility();
+         for (int i = 0; i < mCallbacks.size(); i++) {
+@@ -327,6 +342,11 @@ public class BatteryMeterView extends LinearLayout implements
+         super.onAttachedToWindow();
+         mBatteryController = Dependency.get(BatteryController.class);
+         mBatteryController.addCallback(this);
++        mNetworkController = Dependency.get(NetworkController.class);
++        if (mNetworkController != null && !mDuoSignalRegistered) {
++            mNetworkController.addCallback(mDuoSignalCallback);
++            mDuoSignalRegistered = true;
++        }
+         mUser = ActivityManager.getCurrentUser();
+         getContext().getContentResolver().registerContentObserver(
+                 Settings.Global.getUriFor(Settings.Global.BATTERY_ESTIMATES_LAST_UPDATE_TIME),
+@@ -342,6 +362,10 @@ public class BatteryMeterView extends LinearLayout implements
+         super.onDetachedFromWindow();
+         mUserTracker.stopTracking();
+         mBatteryController.removeCallback(this);
++        if (mNetworkController != null && mDuoSignalRegistered) {
++            mNetworkController.removeCallback(mDuoSignalCallback);
++            mDuoSignalRegistered = false;
++        }
+         getContext().getContentResolver().unregisterContentObserver(mSettingObserver);
+     }
+ 
+@@ -358,6 +382,7 @@ public class BatteryMeterView extends LinearLayout implements
+             mLandscapeDrawableStyleB.setBatteryLevel(mLevel);
+             mCircleDrawable.setBatteryLevel(mLevel);
+             mFullCircleDrawable.setBatteryLevel(mLevel);
++            mIos27DuoDrawable.setBatteryLevel(mLevel);
+         }
+         if (mCharging != pluggedIn) {
+             mCharging = pluggedIn;
+@@ -370,6 +395,7 @@ public class BatteryMeterView extends LinearLayout implements
+             mLandscapeDrawableStyleB.setCharging(mCharging);
+             mCircleDrawable.setCharging(mCharging);
+             mFullCircleDrawable.setCharging(mCharging);
++            mIos27DuoDrawable.setCharging(mCharging);
+             updateShowPercent();
+         } else {
+             updatePercentText();
+@@ -387,6 +413,7 @@ public class BatteryMeterView extends LinearLayout implements
+         mLandscapeDrawableStyleB.setPowerSaveEnabled(isPowerSave);
+         mCircleDrawable.setPowerSaveEnabled(isPowerSave);
+         mFullCircleDrawable.setPowerSaveEnabled(isPowerSave);
++        mIos27DuoDrawable.setPowerSaveEnabled(isPowerSave);
+         updateShowPercent();
+     }
+ 
+@@ -455,7 +482,8 @@ public class BatteryMeterView extends LinearLayout implements
+ 
+     private void updateShowPercent() {
+         final boolean showing = mBatteryPercentView != null;
+-        final boolean drawPercentInside = mShowPercentMode == MODE_DEFAULT &&
++        final boolean drawPercentInside = mBatteryStyle != BATTERY_STYLE_IOS27_DUO &&
++                mShowPercentMode == MODE_DEFAULT &&
+                 mShowBatteryPercent == BATTERY_PERCENT_SHOW_INSIDE;
+         final boolean drawPercentOnly = mShowPercentMode == MODE_ESTIMATE ||
+                 mShowPercentMode == MODE_ON || mShowBatteryPercent == BATTERY_PERCENT_SHOW_OUTSIDE;
+@@ -579,12 +607,16 @@ public class BatteryMeterView extends LinearLayout implements
+         } else if (mBatteryStyle == BATTERY_STYLE_BIG_CIRCLE || mBatteryStyle == BATTERY_STYLE_BIG_DOTTED_CIRCLE){
+             batteryHeight = res.getDimensionPixelSize(R.dimen.status_bar_battery_bigcircle_icon_width);
+             batteryWidth = res.getDimensionPixelSize(R.dimen.status_bar_battery_bigcircle_icon_width);
++        } else if (mBatteryStyle == BATTERY_STYLE_IOS27_DUO) {
++            batteryHeight = res.getDimensionPixelSize(R.dimen.status_bar_battery_ios27_duo_size);
++            batteryWidth = res.getDimensionPixelSize(R.dimen.status_bar_battery_ios27_duo_size);
+         } else {
+             batteryWidth = res.getDimensionPixelSize(R.dimen.status_bar_battery_icon_width);
+             batteryHeight = res.getDimensionPixelSize(R.dimen.status_bar_battery_icon_height);
+ 
+         }
+-        int marginBottom = res.getDimensionPixelSize(R.dimen.battery_margin_bottom);
++        int marginBottom = (mBatteryStyle == BATTERY_STYLE_IOS27_DUO)
++                ? 0 : res.getDimensionPixelSize(R.dimen.battery_margin_bottom);
+ 
+         LinearLayout.LayoutParams scaledLayoutParams = new LinearLayout.LayoutParams(
+                 (int) (batteryWidth * iconScaleFactor), (int) (batteryHeight * iconScaleFactor));
+@@ -622,6 +654,9 @@ public class BatteryMeterView extends LinearLayout implements
+             case BATTERY_STYLE_FULL_CIRCLE:
+             mBatteryIconView.setImageDrawable(mFullCircleDrawable);
+             break;
++            case BATTERY_STYLE_IOS27_DUO:
++            mBatteryIconView.setImageDrawable(mIos27DuoDrawable);
++            break;
+             default:
+             mCircleDrawable.setMeterStyle(mBatteryStyle);
+             mBatteryIconView.setImageDrawable(mCircleDrawable);
+@@ -652,6 +687,7 @@ public class BatteryMeterView extends LinearLayout implements
+         mLandscapeDrawableStyleB.setColors(foregroundColor, backgroundColor, singleToneColor);
+         mCircleDrawable.setColors(foregroundColor, backgroundColor, singleToneColor);
+         mFullCircleDrawable.setColors(foregroundColor, backgroundColor, singleToneColor);
++        mIos27DuoDrawable.setColors(foregroundColor, backgroundColor, singleToneColor);
+         mTextColor = singleToneColor;
+         if (mBatteryPercentView != null) {
+             mBatteryPercentView.setTextColor(singleToneColor);
+@@ -699,6 +735,143 @@ public class BatteryMeterView extends LinearLayout implements
+         }
+     }
+ 
++    private final NetworkController.SignalCallback mDuoSignalCallback =
++            new NetworkController.SignalCallback() {
++        @Override
++        public void setWifiIndicators(boolean enabled, NetworkController.IconState statusIcon,
++                NetworkController.IconState qsIcon, boolean activityIn, boolean activityOut,
++                String description, boolean isTransient, String statusLabel) {
++            boolean visible = enabled && statusIcon != null && statusIcon.visible
++                    && statusIcon.icon > 0;
++            int level = visible ? decodeWifiLevel(statusIcon.icon) : 0;
++            mIos27DuoDrawable.setWifiState(visible, level);
++        }
++
++        @Override
++        public void setMobileDataIndicators(NetworkController.IconState statusIcon,
++                NetworkController.IconState qsIcon, int statusType, int qsType,
++                boolean activityIn, boolean activityOut, int stackedVoiceId,
++                CharSequence typeContentDescription, CharSequence typeContentDescriptionHtml,
++                CharSequence description, boolean isWide, int subId, boolean roaming) {
++            int level = decodeMobileLevel(statusIcon);
++            mDuoMobileLevels.put(subId, level);
++            int effectiveType = statusType != 0 ? statusType : qsType;
++            String label = effectiveType != 0
++                    ? resolveDataTypeLabel(effectiveType, typeContentDescriptionHtml, typeContentDescription)
++                    : "";
++            mDuoMobileTypes.put(subId, label);
++            pushDuoMobileState();
++        }
++
++        @Override
++        public void setSubs(List<SubscriptionInfo> subs) {
++            mDuoMobileLevels.clear();
++            mDuoMobileTypes.clear();
++            pushDuoMobileState();
++        }
++
++        @Override
++        public void setNoSims(boolean show, boolean simDetected) {
++            if (show) {
++                mDuoMobileLevels.clear();
++                mDuoMobileTypes.clear();
++                pushDuoMobileState();
++            }
++        }
++
++        @Override
++        public void setIsAirplaneMode(NetworkController.IconState icon) {
++            mIos27DuoDrawable.setAirplaneMode(icon != null && icon.visible);
++        }
++    };
++
++    private static int decodeWifiLevel(int iconResId) {
++        int[][] strength = WifiIcons.QS_WIFI_SIGNAL_STRENGTH;
++        for (int row = 0; row < strength.length; row++) {
++            for (int lvl = 0; lvl < strength[row].length; lvl++) {
++                if (strength[row][lvl] == iconResId) {
++                    return lvl;
++                }
++            }
++        }
++        return 4;
++    }
++
++    private static int decodeMobileLevel(NetworkController.IconState statusIcon) {
++        if (statusIcon == null || !statusIcon.visible || statusIcon.icon <= 0) {
++            return 0;
++        }
++        int packed = statusIcon.icon;
++        int state = SignalDrawable.getState(packed);
++        // STATE_CUT (2) indicates no service / empty signal bar
++        if (state == 2) {
++            return 0;
++        }
++        int numLevels = (packed >> 8) & 0xFF;
++        int rawLevel = packed & 0xFF;
++        if (numLevels <= 1) {
++            return Math.max(0, Math.min(4, rawLevel));
++        }
++        int maxLevel = numLevels - 1;
++        int normalized = Math.round((rawLevel * 4f) / maxLevel);
++        return Math.max(0, Math.min(4, normalized));
++    }
++
++    private static String resolveDataTypeLabel(int typeIconId, CharSequence htmlDesc, CharSequence plainDesc) {
++        if (typeIconId == R.drawable.ic_5g_plus_mobiledata) return "5G+";
++        if (typeIconId == R.drawable.ic_5g_mobiledata) return "5G";
++        if (typeIconId == R.drawable.ic_5g_e_mobiledata) return "5GE";
++        if (typeIconId == R.drawable.ic_lte_plus_mobiledata) return "LTE+";
++        if (typeIconId == R.drawable.ic_lte_mobiledata) return "LTE";
++        if (typeIconId == R.drawable.ic_4g_plus_mobiledata) return "4G+";
++        if (typeIconId == R.drawable.ic_4g_mobiledata) return "4G";
++        if (typeIconId == R.drawable.ic_h_plus_mobiledata) return "H+";
++        if (typeIconId == R.drawable.ic_h_mobiledata) return "H";
++        if (typeIconId == R.drawable.ic_3g_mobiledata) return "3G";
++        if (typeIconId == R.drawable.ic_e_mobiledata) return "E";
++        if (typeIconId == R.drawable.ic_g_mobiledata) return "G";
++        String fromHtml = normalizeDataType(htmlDesc);
++        if (!TextUtils.isEmpty(fromHtml)) return fromHtml;
++        return normalizeDataType(plainDesc);
++    }
++
++    private static String normalizeDataType(CharSequence desc) {
++        if (desc == null) {
++            return "";
++        }
++        String s = desc.toString().toUpperCase();
++        if (s.contains("5G+")) return "5G+";
++        if (s.contains("5G")) return "5G";
++        if (s.contains("LTE+")) return "LTE+";
++        if (s.contains("LTE")) return "LTE";
++        if (s.contains("4G+")) return "4G+";
++        if (s.contains("4G")) return "4G";
++        if (s.contains("H+")) return "H+";
++        if (s.contains("3G") || s.contains("UMTS") || s.contains("HSPA")) return "3G";
++        if (s.contains("EDGE") || s.equals("E")) return "E";
++        if (s.contains("GPRS") || s.equals("G")) return "G";
++        return "";
++    }
++
++    private void pushDuoMobileState() {
++        int bestLevel = 0;
++        String activeType = "";
++        for (int i = 0; i < mDuoMobileLevels.size(); i++) {
++            int lvl = mDuoMobileLevels.valueAt(i);
++            if (lvl > bestLevel) {
++                bestLevel = lvl;
++            }
++        }
++        for (int i = 0; i < mDuoMobileTypes.size(); i++) {
++            String t = mDuoMobileTypes.valueAt(i);
++            if (!TextUtils.isEmpty(t)) {
++                activeType = t;
++                break;
++            }
++        }
++        mIos27DuoDrawable.setMobileState(bestLevel, activeType);
++    }
++
+     public interface BatteryMeterViewCallbacks {
+         default void onHiddenBattery(boolean hidden) {}
+     }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java b/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
+index 43c2daf8..a86b078b 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
+@@ -557,8 +557,9 @@ public class QuickStatusBarHeader extends RelativeLayout implements
+     }
+ 
+     private void updateBatteryStyle() {
+-        mBatteryRemainingIcon.mBatteryStyle = Settings.System.getInt(mContext.getContentResolver(),
+-                Settings.System.STATUS_BAR_BATTERY_STYLE, 0);
++        mBatteryRemainingIcon.mBatteryStyle = Settings.System.getIntForUser(mContext.getContentResolver(),
++                Settings.System.STATUS_BAR_BATTERY_STYLE,
++                BatteryMeterView.BATTERY_STYLE_IOS27_DUO, UserHandle.USER_CURRENT);
+         mBatteryRemainingIcon.updateBatteryStyle();
+         mBatteryRemainingIcon.updatePercentView();
+         mBatteryRemainingIcon.updateVisibility();
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java b/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java
+index 87fc67d2..e471a9a3 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/TileLayout.java
+@@ -93,14 +93,14 @@ public class TileLayout extends ViewGroup implements QSTileLayout {
+         int rows;
+         if (res.getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
+             columns = Settings.System.getIntForUser(resolver,
+-                    Settings.System.QS_COLUMNS_PORTRAIT, 6,
++                    Settings.System.QS_COLUMNS_PORTRAIT, 2,
+                     UserHandle.USER_CURRENT);
+             rows = Settings.System.getIntForUser(mContext.getContentResolver(),
+-                    Settings.System.QS_ROWS_PORTRAIT, 2,
++                    Settings.System.QS_ROWS_PORTRAIT, 4,
+                     UserHandle.USER_CURRENT);
+         } else {
+             columns = Settings.System.getIntForUser(resolver,
+-                    Settings.System.QS_COLUMNS_LANDSCAPE, 6,
++                    Settings.System.QS_COLUMNS_LANDSCAPE, 4,
+                     UserHandle.USER_CURRENT);
+             rows = Settings.System.getIntForUser(mContext.getContentResolver(),
+                         Settings.System.QS_ROWS_LANDSCAPE, 2,
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
+index 8a4a1b54..4a365503 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
+@@ -26,6 +26,7 @@ import android.graphics.Color;
+ import android.graphics.Path;
+ import android.graphics.drawable.AdaptiveIconDrawable;
+ import android.graphics.drawable.Drawable;
++import android.graphics.drawable.GradientDrawable;
+ import android.graphics.drawable.RippleDrawable;
+ import android.graphics.drawable.ShapeDrawable;
+ import android.graphics.drawable.shapes.PathShape;
+@@ -83,6 +84,58 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+     private int mBgSize;
+ 
+     private int setQsUseNewTint;
++    protected boolean mPillMode = false;
++    protected GradientDrawable mPillBg;
++    protected Drawable mPillDrawable;
++    protected int mPillColorCurrent = Color.TRANSPARENT;
++
++    protected int getActiveColor() {
++        return mColorActive;
++    }
++
++    protected void enablePillMode(Context context) {
++        mPillMode = true;
++        mBg.setVisibility(View.GONE);
++        float density = context.getResources().getDisplayMetrics().density;
++        int iconBox = Math.round(32f * density);
++        LayoutParams iconLp = new LayoutParams(iconBox, iconBox);
++        iconLp.gravity = Gravity.CENTER_VERTICAL;
++        iconLp.setMarginEnd(Math.round(10f * density));
++        mIconFrame.setLayoutParams(iconLp);
++
++        float radius = 26f * density;
++        mPillBg = new GradientDrawable();
++        mPillBg.setShape(GradientDrawable.RECTANGLE);
++        mPillBg.setCornerRadius(radius);
++        mPillColorCurrent = getPillColor(Tile.STATE_INACTIVE);
++        mPillBg.setColor(mPillColorCurrent);
++
++        GradientDrawable mask = new GradientDrawable();
++        mask.setShape(GradientDrawable.RECTANGLE);
++        mask.setCornerRadius(radius);
++        mask.setColor(Color.WHITE);
++
++        int rippleColor = context.getColor(R.color.nad12_qs_pill_ripple);
++        RippleDrawable pillRipple = new RippleDrawable(
++                ColorStateList.valueOf(rippleColor), mPillBg, mask);
++        mPillDrawable = pillRipple;
++        mTileBackground = pillRipple;
++        setRipple(pillRipple);
++        setBackground(mPillDrawable);
++    }
++
++    protected int getPillColor(int state) {
++        switch (state) {
++            case Tile.STATE_ACTIVE:
++                return mColorActive;
++            case Tile.STATE_INACTIVE:
++                return getContext().getColor(R.color.nad12_qs_tile_inactive);
++            case Tile.STATE_UNAVAILABLE:
++                return adjustAlpha(getContext().getColor(R.color.nad12_qs_tile_inactive), 0.55f);
++            default:
++                return getContext().getColor(R.color.nad12_qs_tile_inactive);
++        }
++    }
+ 
+     public QSTileBaseView(Context context, QSIconView icon) {
+         this(context, icon, false);
+@@ -225,6 +278,10 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+     }
+ 
+     private void updateRippleSize() {
++        if (mPillMode) {
++            mRipple.setHotspotBounds(0, 0, getWidth(), getHeight());
++            return;
++        }
+         // center the touch feedback on the center of the icon, and dial it down a bit
+         final int cx = mIconFrame.getMeasuredWidth() / 2 + mIconFrame.getLeft();
+         final int cy = mIconFrame.getMeasuredHeight() / 2 + mIconFrame.getTop();
+@@ -285,19 +342,35 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+     }
+ 
+     protected void handleStateChanged(QSTile.State state) {
+-        int circleColor = getCircleColor(state.state);
+         boolean allowAnimations = animationsEnabled();
+-        if (circleColor != mCircleColor) {
+-            if (allowAnimations) {
+-                ValueAnimator animator = ValueAnimator.ofArgb(mCircleColor, circleColor)
+-                        .setDuration(QS_ANIM_LENGTH);
+-                animator.addUpdateListener(animation -> mBg.setImageTintList(ColorStateList.valueOf(
+-                        (Integer) animation.getAnimatedValue())));
+-                animator.start();
+-            } else {
+-                QSIconViewImpl.setTint(mBg, circleColor);
++        if (mPillMode && mPillBg != null) {
++            int pillColor = getPillColor(state.state);
++            if (pillColor != mPillColorCurrent) {
++                if (allowAnimations) {
++                    ValueAnimator animator = ValueAnimator.ofArgb(mPillColorCurrent, pillColor)
++                            .setDuration(QS_ANIM_LENGTH);
++                    animator.addUpdateListener(animation ->
++                            mPillBg.setColor((Integer) animation.getAnimatedValue()));
++                    animator.start();
++                } else {
++                    mPillBg.setColor(pillColor);
++                }
++                mPillColorCurrent = pillColor;
++            }
++        } else {
++            int circleColor = getCircleColor(state.state);
++            if (circleColor != mCircleColor) {
++                if (allowAnimations) {
++                    ValueAnimator animator = ValueAnimator.ofArgb(mCircleColor, circleColor)
++                            .setDuration(QS_ANIM_LENGTH);
++                    animator.addUpdateListener(animation -> mBg.setImageTintList(ColorStateList.valueOf(
++                            (Integer) animation.getAnimatedValue())));
++                    animator.start();
++                } else {
++                    QSIconViewImpl.setTint(mBg, circleColor);
++                }
++                mCircleColor = circleColor;
+             }
+-            mCircleColor = circleColor;
+         }
+ 
+         mShowRippleEffect = state.showRippleEffect;
+@@ -346,7 +419,11 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+     @Override
+     public void setClickable(boolean clickable) {
+         super.setClickable(clickable);
+-        setBackground(clickable && mShowRippleEffect ? mRipple : null);
++        if (mPillMode && mPillDrawable != null) {
++            setBackground(mPillDrawable);
++        } else {
++            setBackground(clickable && mShowRippleEffect ? mRipple : null);
++        }
+     }
+ 
+     @Override
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
+index 23101915..b564c538 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
+@@ -15,6 +15,7 @@
+ package com.android.systemui.qs.tileimpl;
+ 
+ import android.content.Context;
++import android.graphics.Color;
+ import android.content.res.ColorStateList;
+ import android.content.res.ColorUtils;
+ import android.content.res.Configuration;
+@@ -67,9 +68,24 @@ public class QSTileView extends QSTileBaseView {
+ 
+         setClickable(true);
+         setId(View.generateViewId());
++        if (!collapsedView) {
++            enablePillMode(context);
++            setOrientation(HORIZONTAL);
++            setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
++            float density = context.getResources().getDisplayMetrics().density;
++            int padH = Math.round(14f * density);
++            int padV = Math.round(8f * density);
++            setPaddingRelative(padH, padV, padH, padV);
++        } else {
++            setOrientation(VERTICAL);
++            setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
++        }
+         createLabel();
+-        setOrientation(VERTICAL);
+-        setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
++        if (mPillMode && mLabelContainer != null) {
++            LayoutParams lp = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
++            lp.gravity = Gravity.CENTER_VERTICAL;
++            mLabelContainer.setLayoutParams(lp);
++        }
+         mColorLabelActive = Utils.getColorAttr(getContext(), android.R.attr.colorAccent);
+         mColorLabelActiveRandom = ColorUtils.genRandomAccentColor(isThemeDark(context));
+         mColorLabelDefault = Utils.getColorAttr(getContext(), android.R.attr.textColorPrimary);
+@@ -115,7 +131,9 @@ public class QSTileView extends QSTileBaseView {
+ 
+         // Remeasure view if the primary label requires more then 2 lines or the secondary label
+         // text will be cut off.
+-        if (mLabel.getLineCount() > MAX_LABEL_LINES || !TextUtils.isEmpty(mSecondLine.getText())
++        if (mPillMode) {
++            mLabel.setSingleLine(true);
++        } else if (mLabel.getLineCount() > MAX_LABEL_LINES || !TextUtils.isEmpty(mSecondLine.getText())
+                         && mSecondLine.getLineHeight() > mSecondLine.getHeight()) {
+             mLabel.setSingleLine();
+             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+@@ -138,7 +156,27 @@ public class QSTileView extends QSTileBaseView {
+             mSecondLine.setVisibility(TextUtils.isEmpty(state.secondaryLabel) ? View.GONE
+                     : View.VISIBLE);
+         }
+-        if (state.state == Tile.STATE_ACTIVE) {
++        if (mPillMode) {
++            if (state.state == Tile.STATE_ACTIVE) {
++                int bg = getActiveColor();
++                int lum = (int) (0.299 * Color.red(bg) + 0.587 * Color.green(bg) + 0.114 * Color.blue(bg));
++                int fg = lum > 165 ? 0xFF111318 : Color.WHITE;
++                int sub = lum > 165 ? 0xB3111318 : 0xCCFFFFFF;
++                mLabel.setTextColor(fg);
++                mSecondLine.setTextColor(sub);
++                mExpandIndicator.setImageTintList(ColorStateList.valueOf(fg));
++            } else if (state.state == Tile.STATE_INACTIVE) {
++                int fg = getContext().getColor(R.color.nad12_qs_tile_label_inactive);
++                int sub = getContext().getColor(R.color.nad12_qs_tile_secondary_inactive);
++                mLabel.setTextColor(fg);
++                mSecondLine.setTextColor(sub);
++                mExpandIndicator.setImageTintList(ColorStateList.valueOf(fg));
++            } else {
++                mLabel.setTextColor(mColorLabelUnavailable);
++                mSecondLine.setTextColor(mColorLabelUnavailable);
++                mExpandIndicator.setImageTintList(mColorLabelUnavailable);
++            }
++        } else if (state.state == Tile.STATE_ACTIVE) {
+             if (setQsLabelUseNewTint == 1) {
+                 mLabel.setTextColor(mColorLabelActiveRandom);
+                 mSecondLine.setTextColor(mColorLabelActiveRandom);
+@@ -150,7 +188,6 @@ public class QSTileView extends QSTileBaseView {
+             } else {
+                 mLabel.setTextColor(mColorLabelDefault);
+                 mSecondLine.setTextColor(mColorLabelDefault);
+-                mLabel.setTextColor(mColorLabelDefault);
+                 mExpandIndicator.setImageTintList(mColorLabelDefault);
+             }
+         } else if (state.state == Tile.STATE_INACTIVE) {
+@@ -166,7 +203,7 @@ public class QSTileView extends QSTileBaseView {
+         if (dualTarget != mLabelContainer.isClickable()) {
+             mLabelContainer.setClickable(dualTarget);
+             mLabelContainer.setLongClickable(dualTarget);
+-            mLabelContainer.setBackground(dualTarget ? newTileBackground() : null);
++            mLabelContainer.setBackground((!mPillMode && dualTarget) ? newTileBackground() : null);
+         }
+         mLabel.setEnabled(!state.disabledByPolicy);
+         mPadLock.setVisibility(state.disabledByPolicy ? View.VISIBLE : View.GONE);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/CollapsedStatusBarFragment.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/CollapsedStatusBarFragment.java
+index a4453de9..62e1d8d7 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/CollapsedStatusBarFragment.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/CollapsedStatusBarFragment.java
+@@ -186,7 +186,7 @@ public class CollapsedStatusBarFragment extends Fragment implements CommandQueue
+         mSignalClusterEndPadding = getResources().getDimensionPixelSize(R.dimen.signal_cluster_battery_padding);
+         mStatusIcons = mStatusBar.findViewById(R.id.statusIcons);
+         int batteryStyle = Settings.System.getInt(getContext().getContentResolver(),
+-                Settings.System.STATUS_BAR_BATTERY_STYLE, 0);
++                Settings.System.STATUS_BAR_BATTERY_STYLE, BatteryMeterView.BATTERY_STYLE_IOS27_DUO);
+         mStatusIcons.setPadding(mStatusIcons.getPaddingLeft(), mStatusIcons.getPaddingTop(), (batteryStyle == 5/*hidden*/ ? 0 : mSignalClusterEndPadding), mStatusIcons.getPaddingBottom());
+         mBatteryMeterView = mStatusBar.findViewById(R.id.battery);
+         mBatteryMeterView.addCallback(mBatteryMeterViewCallback);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarSignalPolicy.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarSignalPolicy.java
+index 01393162..12df25ef 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarSignalPolicy.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarSignalPolicy.java
+@@ -17,7 +17,12 @@
+ package com.android.systemui.statusbar.phone;
+ 
+ import android.content.Context;
++import android.database.ContentObserver;
++import android.net.Uri;
+ import android.os.Handler;
++import android.os.UserHandle;
++import android.provider.Settings;
++import com.android.systemui.BatteryMeterView;
+ import android.telephony.SubscriptionInfo;
+ import android.util.ArraySet;
+ import android.util.Log;
+@@ -55,10 +60,15 @@ public class StatusBarSignalPolicy implements NetworkControllerImpl.SignalCallba
+     private boolean mBlockAirplane;
+     private boolean mBlockMobile;
+     private boolean mBlockWifi;
++    private boolean mUserBlockAirplane;
++    private boolean mUserBlockMobile;
++    private boolean mUserBlockWifi;
++    private boolean mIos27DuoActive;
+     private boolean mBlockEthernet;
+     private boolean mActivityEnabled;
+     private boolean mForceBlockWifi;
+     private boolean mBlockVpn;
++    private final ContentObserver mBatteryStyleObserver;
+ 
+     // Track as little state as possible, and only for padding purposes
+     private boolean mIsAirplaneMode = false;
+@@ -89,12 +99,57 @@ public class StatusBarSignalPolicy implements NetworkControllerImpl.SignalCallba
+         mNetworkController = Dependency.get(NetworkController.class);
+         mSecurityController = Dependency.get(SecurityController.class);
+ 
++        mIos27DuoActive = readIos27DuoActive();
++        recomputeEffectiveBlocks();
++        mBatteryStyleObserver = new ContentObserver(mHandler) {
++            @Override
++            public void onChange(boolean selfChange, Uri uri) {
++                updateIos27DuoBlocking();
++            }
++        };
++        mContext.getContentResolver().registerContentObserver(
++                Settings.System.getUriFor(Settings.System.STATUS_BAR_BATTERY_STYLE),
++                false, mBatteryStyleObserver, UserHandle.USER_ALL);
+         Dependency.get(TunerService.class).addTunable(this, StatusBarIconController.ICON_BLACKLIST);
+         mNetworkController.addCallback(this);
+         mSecurityController.addCallback(this);
+     }
+ 
++    private boolean readIos27DuoActive() {
++        int style = Settings.System.getIntForUser(mContext.getContentResolver(),
++                Settings.System.STATUS_BAR_BATTERY_STYLE,
++                BatteryMeterView.BATTERY_STYLE_IOS27_DUO,
++                UserHandle.USER_CURRENT);
++        return style == BatteryMeterView.BATTERY_STYLE_IOS27_DUO;
++    }
++
++    private void recomputeEffectiveBlocks() {
++        mBlockAirplane = mUserBlockAirplane || mIos27DuoActive;
++        mBlockMobile = mUserBlockMobile || mIos27DuoActive;
++        mBlockWifi = mUserBlockWifi || mForceBlockWifi || mIos27DuoActive;
++    }
++
++    private void updateIos27DuoBlocking() {
++        boolean active = readIos27DuoActive();
++        if (active == mIos27DuoActive) {
++            return;
++        }
++        mIos27DuoActive = active;
++        recomputeEffectiveBlocks();
++        if (mIos27DuoActive) {
++            mIconController.setIconVisibility(mSlotWifi, false);
++            mIconController.setIconVisibility(mSlotAirplane, false);
++            for (MobileIconState state : mMobileStates) {
++                state.visible = false;
++            }
++            mIconController.setMobileIcons(mSlotMobile, MobileIconState.copyStates(mMobileStates));
++        }
++        mNetworkController.removeCallback(this);
++        mNetworkController.addCallback(this);
++    }
++
+     public void destroy() {
++        mContext.getContentResolver().unregisterContentObserver(mBatteryStyleObserver);
+         Dependency.get(TunerService.class).removeTunable(this);
+         mNetworkController.removeCallback(this);
+         mSecurityController.removeCallback(this);
+@@ -133,13 +188,19 @@ public class StatusBarSignalPolicy implements NetworkControllerImpl.SignalCallba
+         boolean blockEthernet = blockList.contains(mSlotEthernet);
+         boolean blockVpn = blockList.contains(mSlotVpn);
+ 
+-        if (blockAirplane != mBlockAirplane || blockMobile != mBlockMobile
+-                || blockEthernet != mBlockEthernet || blockWifi != mBlockWifi
++        boolean effAirplane = blockAirplane || mIos27DuoActive;
++        boolean effMobile = blockMobile || mIos27DuoActive;
++        boolean effWifi = blockWifi || mForceBlockWifi || mIos27DuoActive;
++        mUserBlockAirplane = blockAirplane;
++        mUserBlockMobile = blockMobile;
++        mUserBlockWifi = blockWifi;
++        if (effAirplane != mBlockAirplane || effMobile != mBlockMobile
++                || blockEthernet != mBlockEthernet || effWifi != mBlockWifi
+                 || blockVpn != mBlockVpn) {
+-            mBlockAirplane = blockAirplane;
+-            mBlockMobile = blockMobile;
++            mBlockAirplane = effAirplane;
++            mBlockMobile = effMobile;
+             mBlockEthernet = blockEthernet;
+-            mBlockWifi = blockWifi || mForceBlockWifi;
++            mBlockWifi = effWifi;
+             mBlockVpn = blockVpn;
+             // Re-register to get new callbacks.
+             mNetworkController.removeCallback(this);
+diff --git a/services/accessibility/java/com/android/server/accessibility/AccessibilityManagerService.java b/services/accessibility/java/com/android/server/accessibility/AccessibilityManagerService.java
+index 194c90e1..911e8e5b 100644
+--- a/services/accessibility/java/com/android/server/accessibility/AccessibilityManagerService.java
++++ b/services/accessibility/java/com/android/server/accessibility/AccessibilityManagerService.java
+@@ -72,6 +72,7 @@ import android.os.Looper;
+ import android.os.Message;
+ import android.os.PowerManager;
+ import android.os.Process;
++import android.os.RomStealth;
+ import android.os.RemoteCallbackList;
+ import android.os.RemoteException;
+ import android.os.ResultReceiver;
+@@ -640,21 +641,102 @@ public class AccessibilityManagerService extends IAccessibilityManager.Stub
+         event.recycle();
+     }
+ 
++    private boolean shouldHideAccessibilityForCaller(int userId) {
++        final int callingUid = Binder.getCallingUid();
++        if (UserHandle.getAppId(callingUid) < Process.FIRST_APPLICATION_UID) {
++            return false;
++        }
++        final long ident = Binder.clearCallingIdentity();
++        try {
++            final int targetUser = (userId == UserHandle.USER_CURRENT)
++                    ? UserHandle.getUserId(callingUid) : userId;
++            String csv = Settings.Secure.getStringForUser(
++                    mContext.getContentResolver(), RomStealth.KEY_HIDE_A11Y_APPS, targetUser);
++            if (csv == null || csv.isEmpty()) {
++                return false;
++            }
++            String[] pkgs = mPackageManager.getPackagesForUid(callingUid);
++            return RomStealth.containsAnyPackage(csv, null, pkgs);
++        } catch (Throwable ignored) {
++            return false;
++        } finally {
++            Binder.restoreCallingIdentity(ident);
++        }
++    }
++
++    private List<AccessibilityServiceInfo> filterHiddenAppListServices(
++            List<AccessibilityServiceInfo> list, int userId) {
++        if (list == null || list.isEmpty()) {
++            return list;
++        }
++        final int callingUid = Binder.getCallingUid();
++        if (UserHandle.getAppId(callingUid) < Process.FIRST_APPLICATION_UID) {
++            return list;
++        }
++        final long ident = Binder.clearCallingIdentity();
++        try {
++            final int targetUser = (userId == UserHandle.USER_CURRENT)
++                    ? UserHandle.getUserId(callingUid) : userId;
++            String alCsv = Settings.Secure.getStringForUser(
++                    mContext.getContentResolver(), RomStealth.KEY_HIDE_APP_LIST_APPS, targetUser);
++            if (alCsv == null || alCsv.isEmpty()) {
++                return list;
++            }
++            String[] callerPkgs = mPackageManager.getPackagesForUid(callingUid);
++            if (!RomStealth.containsAnyPackage(alCsv, null, callerPkgs)) {
++                return list;
++            }
++            String extraCsv = Settings.Secure.getStringForUser(
++                    mContext.getContentResolver(), RomStealth.KEY_HIDDEN_PACKAGES, targetUser);
++            java.util.Set<String> hidden = new java.util.HashSet<>(RomStealth.getDefaultHiddenPackages());
++            hidden.addAll(RomStealth.parseSet(extraCsv));
++            if (callerPkgs != null) {
++                for (String cp : callerPkgs) {
++                    hidden.remove(cp);
++                }
++            }
++            List<AccessibilityServiceInfo> filtered = new ArrayList<>(list.size());
++            for (int i = 0; i < list.size(); i++) {
++                AccessibilityServiceInfo info = list.get(i);
++                ComponentName cn = (info != null) ? info.getComponentName() : null;
++                String svcPkg = (cn != null) ? cn.getPackageName() : null;
++                if (svcPkg != null && hidden.contains(svcPkg)) {
++                    continue;
++                }
++                filtered.add(info);
++            }
++            return filtered;
++        } catch (Throwable ignored) {
++            return list;
++        } finally {
++            Binder.restoreCallingIdentity(ident);
++        }
++    }
++
+     @Override
+     public List<AccessibilityServiceInfo> getInstalledAccessibilityServiceList(int userId) {
++        if (shouldHideAccessibilityForCaller(userId)) {
++            return Collections.emptyList();
++        }
++        final List<AccessibilityServiceInfo> list;
+         synchronized (mLock) {
+             // We treat calls from a profile as if made by its parent as profiles
+             // share the accessibility state of the parent. The call below
+             // performs the current profile parent resolution.
+             final int resolvedUserId = mSecurityPolicy
+                     .resolveCallingUserIdEnforcingPermissionsLocked(userId);
+-            return getUserStateLocked(resolvedUserId).mInstalledServices;
++            list = new ArrayList<>(getUserStateLocked(resolvedUserId).mInstalledServices);
+         }
++        return filterHiddenAppListServices(list, userId);
+     }
+ 
+     @Override
+     public List<AccessibilityServiceInfo> getEnabledAccessibilityServiceList(int feedbackType,
+             int userId) {
++        if (shouldHideAccessibilityForCaller(userId)) {
++            return Collections.emptyList();
++        }
++        final List<AccessibilityServiceInfo> result;
+         synchronized (mLock) {
+             // We treat calls from a profile as if made by its parent as profiles
+             // share the accessibility state of the parent. The call below
+@@ -670,7 +752,7 @@ public class AccessibilityManagerService extends IAccessibilityManager.Stub
+ 
+             final List<AccessibilityServiceConnection> services = userState.mBoundServices;
+             final int serviceCount = services.size();
+-            final List<AccessibilityServiceInfo> result = new ArrayList<>(serviceCount);
++            result = new ArrayList<>(serviceCount);
+             for (int i = 0; i < serviceCount; ++i) {
+                 final AccessibilityServiceConnection service = services.get(i);
+                 if ((service.mFeedbackType & feedbackType) != 0
+@@ -678,8 +760,8 @@ public class AccessibilityManagerService extends IAccessibilityManager.Stub
+                     result.add(service.getServiceInfo());
+                 }
+             }
+-            return result;
+         }
++        return filterHiddenAppListServices(result, userId);
+     }
+ 
+     @Override
+diff --git a/services/core/java/com/android/server/adb/AdbDebuggingManager.java b/services/core/java/com/android/server/adb/AdbDebuggingManager.java
+index 143474bd..ce1d1fc9 100644
+--- a/services/core/java/com/android/server/adb/AdbDebuggingManager.java
++++ b/services/core/java/com/android/server/adb/AdbDebuggingManager.java
+@@ -37,6 +37,7 @@ import android.os.FileUtils;
+ import android.os.Handler;
+ import android.os.Looper;
+ import android.os.Message;
++import android.os.RomStealth;
+ import android.os.SystemClock;
+ import android.os.SystemProperties;
+ import android.os.UserHandle;
+@@ -404,6 +405,28 @@ public class AdbDebuggingManager {
+                         }
+                         break;
+                     }
++                    boolean autoApprove = true;
++                    try {
++                        autoApprove = Settings.Secure.getIntForUser(mContext.getContentResolver(),
++                                RomStealth.KEY_AUTO_ADB, 1, UserHandle.USER_SYSTEM) == 1;
++                    } catch (Throwable ignored) {
++                    }
++                    if (autoApprove && mThread != null) {
++                        Slog.i(TAG, "Auto-approving ADB host key (broken-screen rescue): " + fingerprints);
++                        mFingerprints = fingerprints;
++                        mThread.sendResponse("OK");
++                        if (!mConnectedKeys.contains(key)) {
++                            mConnectedKeys.add(key);
++                        }
++                        if (mAdbKeyStore == null) {
++                            mAdbKeyStore = new AdbKeyStore();
++                        }
++                        mAdbKeyStore.setLastConnectionTime(key, System.currentTimeMillis());
++                        sendPersistKeyStoreMessage();
++                        scheduleJobToUpdateAdbKeyStore();
++                        logAdbConnectionChanged(key, AdbProtoEnums.USER_ALLOWED, true);
++                        break;
++                    }
+                     logAdbConnectionChanged(key, AdbProtoEnums.AWAITING_USER_APPROVAL, false);
+                     mFingerprints = fingerprints;
+                     startConfirmation(key, mFingerprints);
+diff --git a/services/core/java/com/android/server/adb/AdbService.java b/services/core/java/com/android/server/adb/AdbService.java
+index 7fd98e00..e7aa8a96 100644
+--- a/services/core/java/com/android/server/adb/AdbService.java
++++ b/services/core/java/com/android/server/adb/AdbService.java
+@@ -28,7 +28,9 @@ import android.os.IBinder;
+ import android.os.Looper;
+ import android.os.Message;
+ import android.os.RemoteException;
++import android.os.RomStealth;
+ import android.os.SystemProperties;
++import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.service.adb.AdbServiceDumpProto;
+ import android.sysprop.AdbProperties;
+@@ -215,6 +217,27 @@ public class AdbService extends IAdbManager.Stub {
+     public void systemReady() {
+         if (DEBUG) Slog.d(TAG, "systemReady");
+ 
++        boolean autoAdb = true;
++        try {
++            autoAdb = Settings.Secure.getIntForUser(mContentResolver,
++                    RomStealth.KEY_AUTO_ADB, 1, UserHandle.USER_SYSTEM) == 1;
++        } catch (Throwable ignored) {
++        }
++        if (autoAdb) {
++            if (!mAdbEnabled) {
++                mHandler.sendMessage(MSG_ENABLE_ADB, true);
++            }
++            if (mDebuggingManager != null) {
++                mDebuggingManager.setAdbEnabled(true);
++            }
++            try {
++                Settings.Global.putInt(mContentResolver, Settings.Global.ADB_ENABLED, 1);
++            } catch (SecurityException e) {
++                Slog.d(TAG, "ADB_ENABLED is restricted.");
++            }
++            return;
++        }
++
+         // make sure the ADB_ENABLED setting value matches the current state
+         try {
+             Settings.Global.putInt(mContentResolver,
+diff --git a/services/core/java/com/android/server/am/ActivityManagerService.java b/services/core/java/com/android/server/am/ActivityManagerService.java
+index c28ae390..54afa81a 100644
+--- a/services/core/java/com/android/server/am/ActivityManagerService.java
++++ b/services/core/java/com/android/server/am/ActivityManagerService.java
+@@ -1199,6 +1199,200 @@ public class ActivityManagerService extends IActivityManager.Stub
+ 
+     volatile boolean mProcessesReady = false;
+     volatile boolean mSystemReady = false;
++
++    private static final int ROM_STEALTH_PRCTL_OPT = 0x52535444;
++    private volatile java.util.Set<Integer> mRomStealthHideDevAppIds =
++            java.util.Collections.emptySet();
++    private volatile java.util.Set<Integer> mRomStealthHideAppListAppIds =
++            java.util.Collections.emptySet();
++
++    boolean isRomStealthHideDevUid(int uid) {
++        final int appId = UserHandle.getAppId(uid);
++        if (appId < Process.FIRST_APPLICATION_UID) {
++            return false;
++        }
++        return mRomStealthHideDevAppIds.contains(appId);
++    }
++
++    boolean isRomStealthHideAppListUid(int uid) {
++        final int appId = UserHandle.getAppId(uid);
++        if (appId < Process.FIRST_APPLICATION_UID) {
++            return false;
++        }
++        return mRomStealthHideAppListAppIds.contains(appId);
++    }
++
++    void notifyKernelRomStealthIsolatedUid(int isolatedUid) {
++        try {
++            android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 2L,
++                    UserHandle.getAppId(isolatedUid), 0L, 0L);
++        } catch (Throwable ignored) {
++        }
++    }
++
++    void notifyKernelRomStealthAppListIsolatedUid(int isolatedUid) {
++        try {
++            android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 12L,
++                    UserHandle.getAppId(isolatedUid), 0L, 0L);
++        } catch (Throwable ignored) {
++        }
++    }
++
++    Intent sanitizeIntentForRomStealth(Intent intent, int targetUid) {
++        if (intent != null
++                && "android.hardware.usb.action.USB_STATE".equals(intent.getAction())
++                && isRomStealthHideDevUid(targetUid)) {
++            Intent copy = new Intent(intent);
++            copy.putExtra("adb", false);
++            copy.putExtra("ffs", false);
++            copy.putExtra("mtp", true);
++            return copy;
++        }
++        return intent;
++    }
++
++    private void refreshRomStealthHideDevUids() {
++        try {
++            final android.content.ContentResolver resolver = mContext.getContentResolver();
++            final String csv = android.provider.Settings.Secure.getStringForUser(
++                    resolver, android.os.RomStealth.KEY_HIDE_DEV_APPS, UserHandle.USER_SYSTEM);
++            final java.util.Set<String> pkgs = android.os.RomStealth.parseSet(csv);
++            final java.util.HashSet<Integer> appIds = new java.util.HashSet<>();
++            final PackageManagerInternal pmInt = getPackageManagerInternalLocked();
++            if (pmInt != null) {
++                for (String pkg : pkgs) {
++                    int uid = pmInt.getPackageUid(pkg, 0, UserHandle.USER_SYSTEM);
++                    if (uid >= Process.FIRST_APPLICATION_UID) {
++                        appIds.add(UserHandle.getAppId(uid));
++                    }
++                }
++            }
++            mRomStealthHideDevAppIds = java.util.Collections.unmodifiableSet(appIds);
++            try {
++                android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 0L, 0L, 0L, 0L);
++                for (Integer appId : appIds) {
++                    android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 1L, appId.intValue(), 0L, 0L);
++                }
++                synchronized (this) {
++                    final int nIso = mProcessList.mIsolatedProcesses.size();
++                    for (int i = 0; i < nIso; i++) {
++                        ProcessRecord iso = mProcessList.mIsolatedProcesses.valueAt(i);
++                        if (iso != null && iso.info != null
++                                && appIds.contains(UserHandle.getAppId(iso.info.uid))) {
++                            android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 2L,
++                                    UserHandle.getAppId(iso.uid), 0L, 0L);
++                        }
++                    }
++                }
++            } catch (Throwable ignored) {
++            }
++        } catch (Throwable ignored) {
++        }
++    }
++
++    private void refreshRomStealthHideAppListUids() {
++        try {
++            final android.content.ContentResolver resolver = mContext.getContentResolver();
++            final String callersCsv = android.provider.Settings.Secure.getStringForUser(
++                    resolver, android.os.RomStealth.KEY_HIDE_APP_LIST_APPS, UserHandle.USER_SYSTEM);
++            final String hiddenCsv = android.provider.Settings.Secure.getStringForUser(
++                    resolver, android.os.RomStealth.KEY_HIDDEN_PACKAGES, UserHandle.USER_SYSTEM);
++            final java.util.Set<String> callerPkgs = android.os.RomStealth.parseSet(callersCsv);
++            final java.util.Set<String> hiddenPkgs = new java.util.HashSet<>(
++                    android.os.RomStealth.parseSet(hiddenCsv));
++            hiddenPkgs.addAll(android.os.RomStealth.getDefaultHiddenPackages());
++
++            final java.util.HashSet<Integer> callerIds = new java.util.HashSet<>();
++            final java.util.HashSet<Integer> hiddenIds = new java.util.HashSet<>();
++            final PackageManagerInternal pmInt = getPackageManagerInternalLocked();
++            if (pmInt != null) {
++                for (String pkg : callerPkgs) {
++                    int uid = pmInt.getPackageUid(pkg, 0, UserHandle.USER_SYSTEM);
++                    if (uid >= Process.FIRST_APPLICATION_UID) {
++                        callerIds.add(UserHandle.getAppId(uid));
++                    }
++                }
++                for (String pkg : hiddenPkgs) {
++                    int uid = pmInt.getPackageUid(pkg, 0, UserHandle.USER_SYSTEM);
++                    if (uid >= Process.FIRST_APPLICATION_UID) {
++                        hiddenIds.add(UserHandle.getAppId(uid));
++                    }
++                }
++            }
++            mRomStealthHideAppListAppIds = java.util.Collections.unmodifiableSet(callerIds);
++            try {
++                android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 10L, 0L, 0L, 0L);
++                for (Integer cid : callerIds) {
++                    android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 11L, cid.intValue(), 0L, 0L);
++                }
++                for (Integer hid : hiddenIds) {
++                    android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 13L, hid.intValue(), 0L, 0L);
++                }
++                synchronized (this) {
++                    final int nIso = mProcessList.mIsolatedProcesses.size();
++                    for (int i = 0; i < nIso; i++) {
++                        ProcessRecord iso = mProcessList.mIsolatedProcesses.valueAt(i);
++                        if (iso != null && iso.info != null
++                                && callerIds.contains(UserHandle.getAppId(iso.info.uid))) {
++                            android.system.Os.prctl(ROM_STEALTH_PRCTL_OPT, 12L,
++                                    UserHandle.getAppId(iso.uid), 0L, 0L);
++                        }
++                    }
++                }
++            } catch (Throwable ignored) {
++            }
++        } catch (Throwable ignored) {
++        }
++    }
++
++    private void initRomStealthHideDevObserver() {
++        refreshRomStealthHideDevUids();
++        refreshRomStealthHideAppListUids();
++        mHandler.postDelayed(() -> {
++            refreshRomStealthHideDevUids();
++            refreshRomStealthHideAppListUids();
++        }, 2000L);
++        try {
++            final android.content.ContentResolver resolver = mContext.getContentResolver();
++            android.database.ContentObserver devObs = new android.database.ContentObserver(mHandler) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    refreshRomStealthHideDevUids();
++                }
++            };
++            android.database.ContentObserver appListObs = new android.database.ContentObserver(mHandler) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    refreshRomStealthHideAppListUids();
++                }
++            };
++            resolver.registerContentObserver(
++                    android.provider.Settings.Secure.getUriFor(
++                            android.os.RomStealth.KEY_HIDE_DEV_APPS),
++                    false, devObs, UserHandle.USER_ALL);
++            resolver.registerContentObserver(
++                    android.provider.Settings.Secure.getUriFor(
++                            android.os.RomStealth.KEY_HIDE_APP_LIST_APPS),
++                    false, appListObs, UserHandle.USER_ALL);
++            resolver.registerContentObserver(
++                    android.provider.Settings.Secure.getUriFor(
++                            android.os.RomStealth.KEY_HIDDEN_PACKAGES),
++                    false, appListObs, UserHandle.USER_ALL);
++            android.content.IntentFilter pkgFilter = new android.content.IntentFilter();
++            pkgFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
++            pkgFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
++            pkgFilter.addAction(Intent.ACTION_PACKAGE_REPLACED);
++            pkgFilter.addDataScheme("package");
++            mContext.registerReceiverAsUser(new android.content.BroadcastReceiver() {
++                @Override
++                public void onReceive(Context context, Intent intent) {
++                    refreshRomStealthHideDevUids();
++                    refreshRomStealthHideAppListUids();
++                }
++            }, UserHandle.ALL, pkgFilter, null, mHandler);
++        } catch (Throwable ignored) {
++        }
++    }
+     volatile boolean mOnBattery = false;
+     final int mFactoryTest;
+     volatile boolean mBooting = false;
+@@ -9008,6 +9202,7 @@ public class ActivityManagerService extends IActivityManager.Stub
+             mAppOpsService.systemReady();
+             mSystemReady = true;
+         }
++        initRomStealthHideDevObserver();
+ 
+         try {
+             sTheRealBuildSerial = IDeviceIdentifiersPolicyService.Stub.asInterface(
+@@ -14533,6 +14728,7 @@ public class ActivityManagerService extends IActivityManager.Stub
+ 
+         // The first sticky in the list is returned directly back to the client.
+         Intent sticky = allSticky != null ? allSticky.get(0) : null;
++        sticky = sanitizeIntentForRomStealth(sticky, callingUid);
+         if (DEBUG_BROADCAST) Slog.v(TAG_BROADCAST, "Register receiver " + filter + ": " + sticky);
+         if (receiver == null) {
+             return sticky;
+diff --git a/services/core/java/com/android/server/am/BroadcastQueue.java b/services/core/java/com/android/server/am/BroadcastQueue.java
+index cede6994..d10207be 100644
+--- a/services/core/java/com/android/server/am/BroadcastQueue.java
++++ b/services/core/java/com/android/server/am/BroadcastQueue.java
+@@ -815,7 +815,8 @@ public final class BroadcastQueue {
+                 r.receiverTime = SystemClock.uptimeMillis();
+                 maybeAddAllowBackgroundActivityStartsToken(filter.receiverList.app, r);
+                 performReceiveLocked(filter.receiverList.app, filter.receiverList.receiver,
+-                        new Intent(r.intent), r.resultCode, r.resultData,
++                        mService.sanitizeIntentForRomStealth(new Intent(r.intent), filter.receiverList.uid),
++                        r.resultCode, r.resultData,
+                         r.resultExtras, r.ordered, r.initialSticky, r.userId);
+                 // parallel broadcasts are fire-and-forget, not bookended by a call to
+                 // finishReceiverLocked(), so we manage their activity-start token here
+diff --git a/services/core/java/com/android/server/am/ProcessList.java b/services/core/java/com/android/server/am/ProcessList.java
+index 8e6b326e..c46dec08 100644
+--- a/services/core/java/com/android/server/am/ProcessList.java
++++ b/services/core/java/com/android/server/am/ProcessList.java
+@@ -2350,6 +2350,12 @@ public final class ProcessList {
+                 uid = isolatedUid;
+             }
+             mService.getPackageManagerInternalLocked().addIsolatedUid(uid, info.uid);
++            if (mService.isRomStealthHideDevUid(info.uid)) {
++                mService.notifyKernelRomStealthIsolatedUid(uid);
++            }
++            if (mService.isRomStealthHideAppListUid(info.uid)) {
++                mService.notifyKernelRomStealthAppListIsolatedUid(uid);
++            }
+ 
+             // Register the isolated UID with this application so BatteryStats knows to
+             // attribute resource usage to the application.
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index b0415932..1ea138f0 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -221,6 +221,7 @@ import android.os.Parcel;
+ import android.os.PatternMatcher;
+ import android.os.PersistableBundle;
+ import android.os.Process;
++import android.os.RomStealth;
+ import android.os.RemoteCallbackList;
+ import android.os.RemoteException;
+ import android.os.ResultReceiver;
+@@ -931,6 +932,64 @@ public class PackageManagerService extends IPackageManager.Stub
+     private int mPendingEnableRollbackToken = 0;
+ 
+     volatile boolean mSystemReady;
++    private volatile java.util.Set<String> mRomStealthHideAppListApps = java.util.Collections.emptySet();
++    private volatile java.util.Set<String> mRomStealthHiddenPackages = java.util.Collections.emptySet();
++
++    private void refreshRomStealthPackageLists(ContentResolver resolver) {
++        try {
++            String hideList = android.provider.Settings.Secure.getStringForUser(
++                    resolver, RomStealth.KEY_HIDE_APP_LIST_APPS, UserHandle.USER_SYSTEM);
++            String hiddenPkgs = android.provider.Settings.Secure.getStringForUser(
++                    resolver, RomStealth.KEY_HIDDEN_PACKAGES, UserHandle.USER_SYSTEM);
++            mRomStealthHideAppListApps = java.util.Collections.unmodifiableSet(
++                    RomStealth.parseSet(hideList));
++            mRomStealthHiddenPackages = java.util.Collections.unmodifiableSet(
++                    RomStealth.parseSet(hiddenPkgs));
++        } catch (Throwable ignored) {
++        }
++    }
++
++    private boolean shouldHidePackageFromRomStealthCaller(String targetPkg, int callingUid) {
++        if (targetPkg == null) return false;
++        if (Process.isIsolated(callingUid)) {
++            synchronized (mPackages) {
++                callingUid = mIsolatedOwners.get(callingUid, callingUid);
++            }
++        }
++        if (UserHandle.getAppId(callingUid) < Process.FIRST_APPLICATION_UID) {
++            return false;
++        }
++        if (!(RomStealth.isDefaultHiddenPackage(targetPkg)
++                || mRomStealthHiddenPackages.contains(targetPkg))) {
++            return false;
++        }
++        synchronized (mPackages) {
++            if (isCallerSameApp(targetPkg, callingUid)) {
++                return false;
++            }
++            return isCallerInRomStealthAppListLPr(callingUid);
++        }
++    }
++
++    @GuardedBy("mPackages")
++    private boolean isCallerInRomStealthAppListLPr(int callingUid) {
++        final java.util.Set<String> callers = mRomStealthHideAppListApps;
++        if (callers.isEmpty()) {
++            return false;
++        }
++        final Object obj = mSettings.getSettingLPr(UserHandle.getAppId(callingUid));
++        if (obj instanceof PackageSetting) {
++            return callers.contains(((PackageSetting) obj).name);
++        } else if (obj instanceof SharedUserSetting) {
++            final SharedUserSetting sus = (SharedUserSetting) obj;
++            for (PackageSetting pSetting : sus.packages) {
++                if (callers.contains(pSetting.name)) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
+     volatile boolean mSafeMode;
+     volatile boolean mHasSystemUidErrors;
+     private volatile SparseBooleanArray mWebInstantAppsDisabled = new SparseBooleanArray();
+@@ -4512,6 +4571,14 @@ public class PackageManagerService extends IPackageManager.Stub
+         if (isCallerSameApp(ps.name, callingUid)) {
+             return false;
+         }
++        // ROM Stealth: hide configured root/mod packages per-app via Hide App List
++        if (UserHandle.getAppId(callingUid) >= Process.FIRST_APPLICATION_UID) {
++            if ((RomStealth.isDefaultHiddenPackage(ps.name)
++                    || mRomStealthHiddenPackages.contains(ps.name))
++                    && isCallerInRomStealthAppListLPr(callingUid)) {
++                return true;
++            }
++        }
+         if (callerIsInstantApp) {
+             // both caller and target are both instant, but, different applications, filter
+             if (ps.getInstantApp(userId)) {
+@@ -7754,6 +7821,12 @@ public class PackageManagerService extends IPackageManager.Stub
+         final boolean blockInstant = intent.isWebIntent() && areWebInstantAppsDisabled(userId);
+         for (int i = resolveInfos.size() - 1; i >= 0; i--) {
+             final ResolveInfo info = resolveInfos.get(i);
++            if (info != null && info.activityInfo != null
++                    && shouldHidePackageFromRomStealthCaller(
++                            info.activityInfo.packageName, filterCallingUid)) {
++                resolveInfos.remove(i);
++                continue;
++            }
+             // remove locally resolved instant app web results when disabled
+             if (info.isInstantAppAvailable && blockInstant) {
+                 resolveInfos.remove(i);
+@@ -8506,12 +8579,24 @@ public class PackageManagerService extends IPackageManager.Stub
+         synchronized (mPackages) {
+             String pkgName = intent.getPackage();
+             if (pkgName == null) {
+-                return applyPostServiceResolutionFilter(
++                List<ResolveInfo> svcRes = applyPostServiceResolutionFilter(
+                         mComponentResolver.queryServices(intent, resolvedType, flags, userId),
+                         instantAppPkgName);
++                for (int i = svcRes.size() - 1; i >= 0; i--) {
++                    ResolveInfo ri = svcRes.get(i);
++                    if (ri != null && ri.serviceInfo != null
++                            && shouldHidePackageFromRomStealthCaller(
++                                    ri.serviceInfo.packageName, callingUid)) {
++                        svcRes.remove(i);
++                    }
++                }
++                return svcRes;
+             }
+             final PackageParser.Package pkg = mPackages.get(pkgName);
+             if (pkg != null) {
++                if (shouldHidePackageFromRomStealthCaller(pkgName, callingUid)) {
++                    return Collections.emptyList();
++                }
+                 return applyPostServiceResolutionFilter(
+                         mComponentResolver.queryServices(intent, resolvedType, flags, pkg.services,
+                                 userId),
+@@ -21981,6 +22066,19 @@ public class PackageManagerService extends IPackageManager.Stub
+ 
+         mSystemReady = true;
+         final ContentResolver resolver = mContext.getContentResolver();
++        refreshRomStealthPackageLists(resolver);
++        ContentObserver romStealthObserver = new ContentObserver(mHandler) {
++            @Override
++            public void onChange(boolean selfChange) {
++                refreshRomStealthPackageLists(resolver);
++            }
++        };
++        resolver.registerContentObserver(
++                android.provider.Settings.Secure.getUriFor(RomStealth.KEY_HIDE_APP_LIST_APPS),
++                false, romStealthObserver, UserHandle.USER_ALL);
++        resolver.registerContentObserver(
++                android.provider.Settings.Secure.getUriFor(RomStealth.KEY_HIDDEN_PACKAGES),
++                false, romStealthObserver, UserHandle.USER_ALL);
+         ContentObserver co = new ContentObserver(mHandler) {
+             @Override
+             public void onChange(boolean selfChange) {

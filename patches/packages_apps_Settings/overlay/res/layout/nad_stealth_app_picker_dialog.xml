@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/nad_bottom_sheet_bg"
+    android:paddingTop="10.0dp">
+
+    <View
+        android:layout_width="36.0dp"
+        android:layout_height="4.0dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="14.0dp"
+        android:background="@drawable/nad_stealth_sheet_handle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20.0dp"
+        android:paddingEnd="20.0dp">
+
+        <LinearLayout
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.0"
+            android:orientation="vertical"
+            android:paddingEnd="10.0dp">
+
+            <TextView
+                android:id="@+id/stealth_dialog_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="19.0sp"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:textColor="?android:textColorPrimary"
+                android:maxLines="2"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/stealth_dialog_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2.0dp"
+                android:textSize="12.5sp"
+                android:textColor="?android:textColorSecondary"
+                android:maxLines="2"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/stealth_dialog_count_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/nad_stealth_chip_bg"
+            android:paddingStart="10.0dp"
+            android:paddingEnd="10.0dp"
+            android:paddingTop="5.0dp"
+            android:paddingBottom="5.0dp"
+            android:textSize="11.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textColor="@color/nad12_wings_badge_fg"
+            android:text="0 selected" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="46.0dp"
+        android:layout_marginStart="20.0dp"
+        android:layout_marginEnd="20.0dp"
+        android:layout_marginTop="14.0dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14.0dp"
+        android:paddingEnd="8.0dp"
+        android:background="@drawable/nad_stealth_search_bg">
+
+        <ImageView
+            android:layout_width="18.0dp"
+            android:layout_height="18.0dp"
+            android:src="@drawable/ic_homepage_search"
+            android:tint="?android:textColorSecondary"
+            android:contentDescription="@null" />
+
+        <EditText
+            android:id="@+id/stealth_dialog_search"
+            android:layout_width="0.0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.0"
+            android:layout_marginStart="10.0dp"
+            android:background="@android:color/transparent"
+            android:hint="Search app or package"
+            android:textColor="?android:textColorPrimary"
+            android:textColorHint="?android:textColorSecondary"
+            android:textSize="14.0sp"
+            android:singleLine="true"
+            android:imeOptions="actionSearch"
+            android:inputType="textNoSuggestions" />
+
+        <ImageView
+            android:id="@+id/stealth_dialog_search_clear"
+            android:layout_width="34.0dp"
+            android:layout_height="34.0dp"
+            android:padding="7.0dp"
+            android:src="@drawable/ic_settings_close"
+            android:tint="?android:textColorSecondary"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Clear search" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="22.0dp"
+        android:layout_marginEnd="16.0dp"
+        android:layout_marginTop="10.0dp"
+        android:layout_marginBottom="4.0dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/stealth_dialog_list_meta"
+            android:layout_width="0.0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.0"
+            android:textSize="12.0sp"
+            android:textColor="?android:textColorSecondary"
+            android:text="Loading apps..." />
+
+        <TextView
+            android:id="@+id/stealth_dialog_clear_all"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="32.0dp"
+            android:gravity="center"
+            android:paddingStart="10.0dp"
+            android:paddingEnd="10.0dp"
+            android:textSize="12.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/nad12_wings_badge_fg"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Clear all" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/stealth_dialog_body"
+        android:layout_width="match_parent"
+        android:layout_height="0.0dp"
+        android:layout_weight="1.0"
+        android:paddingStart="10.0dp"
+        android:paddingEnd="10.0dp">
+
+        <ListView
+            android:id="@+id/stealth_dialog_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="4.0dp"
+            android:clipToPadding="false"
+            android:paddingTop="4.0dp"
+            android:paddingBottom="8.0dp"
+            android:scrollbarStyle="outsideOverlay"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/stealth_dialog_loading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:layout_width="32.0dp"
+                android:layout_height="32.0dp"
+                android:indeterminate="true" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12.0dp"
+                android:textSize="13.5sp"
+                android:textColor="?android:textColorSecondary"
+                android:text="Loading installed apps..." />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/stealth_dialog_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="24.0dp"
+            android:paddingEnd="24.0dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/stealth_dialog_empty_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textSize="14.0sp"
+                android:textColor="?android:textColorSecondary"
+                android:text="No matching apps found." />
+        </LinearLayout>
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1.0dp"
+        android:background="@color/nad12_stroke" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/nad12_surface_card"
+        android:paddingStart="20.0dp"
+        android:paddingEnd="20.0dp"
+        android:paddingTop="12.0dp"
+        android:paddingBottom="18.0dp">
+
+        <TextView
+            android:id="@+id/stealth_dialog_cancel"
+            android:layout_width="0.0dp"
+            android:layout_height="46.0dp"
+            android:layout_weight="1.0"
+            android:layout_marginEnd="6.0dp"
+            android:gravity="center"
+            android:background="@drawable/nad_stealth_btn_secondary"
+            android:textSize="14.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="?android:textColorPrimary"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="@android:string/cancel" />
+
+        <TextView
+            android:id="@+id/stealth_dialog_save"
+            android:layout_width="0.0dp"
+            android:layout_height="46.0dp"
+            android:layout_weight="1.35"
+            android:layout_marginStart="6.0dp"
+            android:gravity="center"
+            android:background="@drawable/nad_stealth_btn_primary"
+            android:textSize="14.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textColor="@color/nad12_cta_fg"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="Save" />
+    </LinearLayout>
+</LinearLayout>

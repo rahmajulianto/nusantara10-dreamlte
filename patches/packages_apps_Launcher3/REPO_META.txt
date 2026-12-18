@@ -1,0 +1,4 @@
+path=packages/apps/Launcher3
+base_commit=bd6b5b4ff4320c5343cfc747b8426acac8ce2e1d
+has_patch=1
+overlay_files=4

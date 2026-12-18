@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="NadCustomDialog" parent="Theme.Settings">
+        <item name="android:windowAnimationStyle">@style/NadCustomDialogAnimation</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+
+    <style name="NadCustomDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/nad_slide_in_bottom</item>
+        <item name="android:windowExitAnimation">@anim/nad_slide_out_bottom</item>
+    </style>
+</resources>

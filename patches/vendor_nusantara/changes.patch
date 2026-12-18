@@ -1,0 +1,84 @@
+diff --git a/config/common.mk b/config/common.mk
+index 72ff2e0..d5f55cf 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -32,8 +32,7 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+     keyguard.no_require_sim=true \
+     persist.sys.disable_rescue=true \
+     persist.debug.wfd.enable=1 \
+-    persist.sys.wfd.virtual=0 \
+-    ro.build.selinux=1
++    persist.sys.wfd.virtual=0
+ 
+ PRODUCT_PROPERTY_OVERRIDES += \
+     ro.services.whitelist.packagelist=com.google.android.gms
+diff --git a/config/packages.mk b/config/packages.mk
+index 92301cc..a08de2b 100644
+--- a/config/packages.mk
++++ b/config/packages.mk
+@@ -13,7 +13,6 @@ PRODUCT_PACKAGES += \
+     CustomDoze \
+     MatLog \
+     Gallery2 \
+-    OmniStyle \
+     messaging \
+     WallpaperPicker2 \
+     ThemePicker \
+diff --git a/tools/changelog b/tools/changelog
+index f85ebcd..cb1ca2f 100755
+--- a/tools/changelog
++++ b/tools/changelog
+@@ -1,44 +1,12 @@
+ #!/bin/sh
+-
+-# Exports
+-
+ export Changelog=Changelog.txt
+-
+-if [ -f $Changelog ];
+-then
+-	rm -f $Changelog
++CURATED="device/samsung/dreamlte/Changelog.txt"
++if [ -f "$CURATED" ]; then
++    cp -f "$CURATED" "$Changelog"
++    if [ -n "$OUT" ] && [ -d "$OUT" ]; then
++        mkdir -p "$OUT/system/etc"
++        cp -f "$CURATED" "$OUT/system/etc/Changelog.txt"
++        cp -f "$CURATED" "$OUT/Changelog.txt"
++    fi
++    exit 0
+ fi
+-
+-touch $Changelog
+-
+-# Print something to build output
+-echo ${bldppl}"Generating changelog..."${txtrst}
+-
+-for i in $(seq 5);
+-do
+-export After_Date=`date --date="$i days ago" +%m-%d-%Y`
+-k=$(expr $i - 1)
+-	export Until_Date=`date --date="$k days ago" +%m-%d-%Y`
+-
+-	# Line with after --- until was too long for a small ListView
+-	echo '====================' >> $Changelog;
+-	echo  "     "$Until_Date    >> $Changelog;
+-	echo '====================' >> $Changelog;
+-	# Cycle through every repo to find commits between 2 dates
+-	while read path;
+-		do
+-	CLOG=$(git --git-dir ./${path}/.git log --oneline --after=$After_Date --until=$Until_Date);
+-	if [ -n "$CLOG" ]; then
+-		echo project $path >> $Changelog
+-		git --git-dir ./${path}/.git log --oneline --after=$After_Date --until=$Until_Date >> $Changelog
+-	fi
+-	done < ./.repo/project.list
+-	echo >> $Changelog;
+-        echo >> $Changelog;
+-done
+-
+-sed -i 's/project/   */g' $Changelog
+-
+-cp $Changelog $OUT/system/etc/
+-cp $Changelog $OUT/
+-rm $Changelog

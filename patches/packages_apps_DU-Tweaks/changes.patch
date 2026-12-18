@@ -1,0 +1,1156 @@
+diff --git a/res/drawable/card_bg.xml b/res/drawable/card_bg.xml
+index 81fa71b..2a5add1 100644
+--- a/res/drawable/card_bg.xml
++++ b/res/drawable/card_bg.xml
+@@ -1,9 +1,6 @@
+-<shape xmlns:android="http://schemas.android.com/apk/res/android" >
+-    <corners
+-        android:radius="8dp"/>
+-    <solid 
+-        android:color="#33000000" />
+-    <stroke 
+-        android:width="2.0dip" 
+-        android:color="#80ffffff" />
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="@color/nad12_surface_card" />
++    <corners android:radius="24dp" />
+ </shape>
+diff --git a/res/drawable/dt_battery_options_bg.xml b/res/drawable/dt_battery_options_bg.xml
+deleted file mode 100644
+index 3cec1e8..0000000
+--- a/res/drawable/dt_battery_options_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_battery_options_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_battery_options"/>
+-</layer-list>
+diff --git a/res/drawable/dt_buttons_bg.xml b/res/drawable/dt_buttons_bg.xml
+deleted file mode 100644
+index b42e819..0000000
+--- a/res/drawable/dt_buttons_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_buttons_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_buttons"/>
+-</layer-list>
+diff --git a/res/drawable/dt_carrier_label_bg.xml b/res/drawable/dt_carrier_label_bg.xml
+deleted file mode 100644
+index 0ca1d2d..0000000
+--- a/res/drawable/dt_carrier_label_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_carrier_label_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_carrier_label"/>
+-</layer-list>
+diff --git a/res/drawable/dt_clock_options_bg.xml b/res/drawable/dt_clock_options_bg.xml
+deleted file mode 100644
+index 3c26830..0000000
+--- a/res/drawable/dt_clock_options_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_clock_options_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_clock_options"/>
+-</layer-list>
+diff --git a/res/drawable/dt_fingerprint_prefs_bg.xml b/res/drawable/dt_fingerprint_prefs_bg.xml
+deleted file mode 100644
+index 04f660f..0000000
+--- a/res/drawable/dt_fingerprint_prefs_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_fingerprint_prefs_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_fingerprint_prefs"/>
+-</layer-list>
+diff --git a/res/drawable/dt_icon_manager_bg.xml b/res/drawable/dt_icon_manager_bg.xml
+deleted file mode 100644
+index bd24b5a..0000000
+--- a/res/drawable/dt_icon_manager_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_icon_manager_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_icon_manager"/>
+-</layer-list>
+diff --git a/res/drawable/dt_lockscreen_items_bg.xml b/res/drawable/dt_lockscreen_items_bg.xml
+deleted file mode 100644
+index b8362e1..0000000
+--- a/res/drawable/dt_lockscreen_items_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_lockscreen_items_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_lockscreen_items"/>
+-</layer-list>
+diff --git a/res/drawable/dt_miscellaneous_bg.xml b/res/drawable/dt_miscellaneous_bg.xml
+deleted file mode 100644
+index ce4441b..0000000
+--- a/res/drawable/dt_miscellaneous_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_miscellaneous_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_miscellaneous"/>
+-</layer-list>
+diff --git a/res/drawable/dt_navigationbar_bg.xml b/res/drawable/dt_navigationbar_bg.xml
+deleted file mode 100644
+index 893833f..0000000
+--- a/res/drawable/dt_navigationbar_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_navigationbar_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_navigationbar"/>
+-</layer-list>
+diff --git a/res/drawable/dt_notifications_bg.xml b/res/drawable/dt_notifications_bg.xml
+deleted file mode 100644
+index 93968c5..0000000
+--- a/res/drawable/dt_notifications_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_notifications_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_notifications"/>
+-</layer-list>
+diff --git a/res/drawable/dt_nusantara_parts_bg.xml b/res/drawable/dt_nusantara_parts_bg.xml
+deleted file mode 100644
+index ea774a9..0000000
+--- a/res/drawable/dt_nusantara_parts_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_nusantara_parts_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_nusantara_parts"/>
+-</layer-list>
+diff --git a/res/drawable/dt_powermenu_bg.xml b/res/drawable/dt_powermenu_bg.xml
+deleted file mode 100644
+index e887d35..0000000
+--- a/res/drawable/dt_powermenu_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_powermenu_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_powermenu"/>
+-</layer-list>
+diff --git a/res/drawable/dt_quicksettings_bg.xml b/res/drawable/dt_quicksettings_bg.xml
+deleted file mode 100644
+index b4ae534..0000000
+--- a/res/drawable/dt_quicksettings_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_quicksettings_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_quicksettings"/>
+-</layer-list>
+diff --git a/res/drawable/dt_themes_bg.xml b/res/drawable/dt_themes_bg.xml
+deleted file mode 100644
+index d639ba7..0000000
+--- a/res/drawable/dt_themes_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_themes_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_themes"/>
+-</layer-list>
+diff --git a/res/drawable/dt_traffic_bg.xml b/res/drawable/dt_traffic_bg.xml
+deleted file mode 100644
+index cd3202e..0000000
+--- a/res/drawable/dt_traffic_bg.xml
++++ /dev/null
+@@ -1,27 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-       http://www.apache.org/licenses/LICENSE-2.0
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item>
+-        <com.android.settingslib.widget.AdaptiveIconShapeDrawable
+-            android:width="@dimen/nad_dashboard_tile_image_size"
+-            android:height="@dimen/nad_dashboard_tile_image_size"
+-            android:color="@color/dt_traffic_color"/>
+-    </item>
+-    <item
+-        android:width="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:height="@dimen/nad_dashboard_tile_foreground_image_size"
+-        android:start="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:top="@dimen/nad_dashboard_tile_foreground_image_inset"
+-        android:drawable="@drawable/dt_traffic"/>
+-</layer-list>
+diff --git a/res/layout/category_preference.xml b/res/layout/category_preference.xml
+index 96162b1..5749e88 100644
+--- a/res/layout/category_preference.xml
++++ b/res/layout/category_preference.xml
+@@ -1,75 +1,64 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2017 The Dirty Unicorns Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
+-
+-<RelativeLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
++<!-- Backported Nusantara 12.1 NusantaraWings category card layout -->
++<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:orientation="horizontal"
+-    android:gravity="center">
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="4dp"
++    android:paddingBottom="4dp">
+ 
+     <ImageView
+         android:id="@+id/card"
+         android:layout_width="match_parent"
+-        android:layout_gravity="center_horizontal"
+-        android:layout_height="74dp"
+-        android:layout_marginLeft="18dp"
+-        android:layout_marginRight="18dp"
+-        android:layout_marginTop="2dp"
+-        android:layout_marginBottom="4dp"
+-        android:scaleType="center"/>
++        android:layout_height="76dp"
++        android:scaleType="fitXY"
++        android:src="@drawable/card_bg"
++        android:contentDescription="@null" />
+ 
+-        <LinearLayout
+-            android:id="@id/icon_frame"
+-            android:layout_alignParentRight="true"
+-            android:layout_marginLeft="24dp"
+-            android:layout_marginRight="24dp"
+-            android:layout_width="74dp"
+-            android:layout_height="74dp">
++    <LinearLayout
++        android:id="@+id/icon_frame"
++        android:layout_width="56dp"
++        android:layout_height="76dp"
++        android:layout_alignParentStart="true"
++        android:layout_marginStart="16dp"
++        android:gravity="center">
+ 
+-            <ImageView
+-                android:id="@android:id/icon"
+-                android:layout_width="match_parent"
+-                android:layout_height="match_parent"
+-                android:scaleType="center"
+-                android:layout_alignRight="@id/icon_frame"/>
+-        </LinearLayout>
++        <ImageView
++            android:id="@android:id/icon"
++            android:layout_width="42dp"
++            android:layout_height="42dp"
++            android:scaleType="fitCenter"
++            android:contentDescription="@null" />
++    </LinearLayout>
+ 
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="76dp"
++        android:layout_toEndOf="@id/icon_frame"
++        android:gravity="center_vertical"
++        android:orientation="vertical"
++        android:paddingStart="12dp"
++        android:paddingEnd="18dp">
+ 
+-        <LinearLayout
++        <TextView
++            android:id="@android:id/title"
+             android:layout_width="match_parent"
+-            android:layout_height="match_parent"
+-            android:gravity="center"
+-            android:orientation="vertical">
++            android:layout_height="wrap_content"
++            android:ellipsize="end"
++            android:singleLine="true"
++            android:textColor="?android:attr/textColorPrimary"
++            android:textSize="16sp"
++            android:textStyle="bold" />
+ 
+-            <TextView
+-                android:id="@android:id/title"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:textStyle="bold"
+-                android:layout_marginStart="24dp"
+-                android:layout_marginTop="20dp"
+-                android:textSize="18sp"/>
+-
+-            <TextView
+-                android:id="@android:id/summary"
+-                android:layout_width="match_parent"
+-                android:layout_height="wrap_content"
+-                android:layout_marginStart="24dp"
+-                android:textSize="12sp" />
++        <TextView
++            android:id="@android:id/summary"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="2dp"
++            android:ellipsize="end"
++            android:maxLines="2"
++            android:textColor="?android:attr/textColorSecondary"
++            android:textSize="12.5sp" />
+     </LinearLayout>
+ </RelativeLayout>
+diff --git a/res/layout/dirtytweaks.xml b/res/layout/dirtytweaks.xml
+index 03cf104..4f4f35f 100644
+--- a/res/layout/dirtytweaks.xml
++++ b/res/layout/dirtytweaks.xml
+@@ -1,89 +1,89 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2017 The Dirty Unicorns Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
++<!-- Backported Nusantara 12.1 NusantaraWings top-navigation layout for Android 10 DU-Tweaks -->
+ <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:layout_width="match_parent"
+-    android:layout_height="match_parent">
+-
+-    <androidx.viewpager.widget.ViewPager
+-        android:id="@+id/viewpager"
+-        android:layout_width="match_parent"
+-        android:layout_height="wrap_content"
+-        android:layout_above="@+id/bottom_navigation_view_constraint"/>
++    android:layout_height="match_parent"
++    android:background="@color/nad12_canvas">
+ 
+-    <com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationConstraintView
+-        android:id="@+id/bottom_navigation_view_constraint"
++    <LinearLayout
++        android:id="@+id/nad_nav"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:elevation="0.0dp"
+-        android:background="?android:colorPrimary"
+-        app:corvus_mode="spread"
+-        android:layout_gravity="bottom"
+-        android:orientation="horizontal"
+-        android:layout_alignParentBottom="true"
+-        android:padding="10dp">
++        android:layout_alignParentTop="true"
++        android:background="@drawable/nad_wings_nav_bg"
++        android:elevation="0dp"
++        android:orientation="vertical"
++        android:paddingStart="10dp"
++        android:paddingEnd="10dp"
++        android:paddingTop="8dp"
++        android:paddingBottom="12dp">
+ 
+-        <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
+-            android:id="@+id/system"
+-            android:layout_width="wrap_content"
++        <com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationConstraintView
++            android:id="@+id/bottom_navigation_view_constraint"
++            android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+-            app:corvus_active="true"
+-            app:corvus_padding="14dp"
+-            app:corvus_titlePadding="4dp"
+-            app:corvus_colorActive="@color/green_active"
+-            app:corvus_colorInactive="@color/green_inactive"
+-            app:corvus_icon="@drawable/bottomnav_system"
+-            app:corvus_shape="@drawable/transition_background_drawable_system"
+-            app:corvus_title="@string/bottom_nav_system_title" />
++            android:background="@android:color/transparent"
++            android:elevation="0dp"
++            android:orientation="horizontal"
++            android:padding="4dp"
++            app:corvus_mode="spread">
+ 
+-        <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
+-            android:id="@+id/lockscreen"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            app:corvus_padding="14dp"
+-            app:corvus_titlePadding="4dp"
+-            app:corvus_colorActive="@color/red_active"
+-            app:corvus_colorInactive="@color/red_inactive"
+-            app:corvus_icon="@drawable/bottomnav_lockscreen"
+-            app:corvus_shape="@drawable/transition_background_drawable_lockscreen"
+-            app:corvus_title="@string/bottom_nav_lockscreen_title" />
++            <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
++                android:id="@+id/system"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                app:corvus_active="true"
++                app:corvus_padding="14dp"
++                app:corvus_titlePadding="4dp"
++                app:corvus_colorActive="@color/green_active"
++                app:corvus_colorInactive="@color/green_inactive"
++                app:corvus_icon="@drawable/bottomnav_system"
++                app:corvus_shape="@drawable/transition_background_drawable_system"
++                app:corvus_title="@string/bottom_nav_system_title" />
+ 
+-        <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
+-            android:id="@+id/statusbar"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            app:corvus_padding="14dp"
+-            app:corvus_titlePadding="4dp"
+-            app:corvus_colorActive="@color/blue_active"
+-            app:corvus_colorInactive="@color/blue_inactive"
+-            app:corvus_icon="@drawable/bottomnav_statusbar"
+-            app:corvus_shape="@drawable/transition_background_drawable_statusbar"
+-            app:corvus_title="@string/bottom_nav_statusbar_title" />
++            <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
++                android:id="@+id/lockscreen"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                app:corvus_padding="14dp"
++                app:corvus_titlePadding="4dp"
++                app:corvus_colorActive="@color/red_active"
++                app:corvus_colorInactive="@color/red_inactive"
++                app:corvus_icon="@drawable/bottomnav_lockscreen"
++                app:corvus_shape="@drawable/transition_background_drawable_lockscreen"
++                app:corvus_title="@string/bottom_nav_lockscreen_title" />
+ 
+-        <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
+-            android:id="@+id/hardware"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            app:corvus_padding="14dp"
+-            app:corvus_titlePadding="4dp"
+-            app:corvus_colorActive="@color/amber_active"
+-            app:corvus_colorInactive="@color/amber_inactive"
+-            app:corvus_icon="@drawable/bottomnav_hardware"
+-            app:corvus_shape="@drawable/transition_background_drawable_hardware"
+-            app:corvus_title="@string/bottom_nav_hardware_title" />
+-    </com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationConstraintView>
++            <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
++                android:id="@+id/statusbar"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                app:corvus_padding="14dp"
++                app:corvus_titlePadding="4dp"
++                app:corvus_colorActive="@color/blue_active"
++                app:corvus_colorInactive="@color/blue_inactive"
++                app:corvus_icon="@drawable/bottomnav_statusbar"
++                app:corvus_shape="@drawable/transition_background_drawable_statusbar"
++                app:corvus_title="@string/bottom_nav_statusbar_title" />
++
++            <com.dirtyunicorns.tweaks.bottomnav.BubbleToggleView
++                android:id="@+id/hardware"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                app:corvus_padding="14dp"
++                app:corvus_titlePadding="4dp"
++                app:corvus_colorActive="@color/amber_active"
++                app:corvus_colorInactive="@color/amber_inactive"
++                app:corvus_icon="@drawable/bottomnav_hardware"
++                app:corvus_shape="@drawable/transition_background_drawable_hardware"
++                app:corvus_title="@string/bottom_nav_hardware_title" />
++        </com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationConstraintView>
++    </LinearLayout>
++
++    <androidx.viewpager.widget.ViewPager
++        android:id="@+id/viewpager"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:layout_below="@+id/nad_nav"
++        android:paddingTop="8dp" />
+ </RelativeLayout>
+diff --git a/res/values/arrays.xml b/res/values/arrays.xml
+index eabce55..c542112 100644
+--- a/res/values/arrays.xml
++++ b/res/values/arrays.xml
+@@ -252,6 +252,7 @@
+ 
+     <!-- Battery -->
+     <string-array name="status_bar_battery_style_entries" translatable="false">
++        <item>@string/status_bar_battery_style_ios27_duo</item>
+         <item>@string/status_bar_battery_style_icon_portrait</item>
+         <item>@string/status_bar_battery_style_icon_rlandscape</item>
+         <item>@string/status_bar_battery_style_icon_rlandscape_style_a</item>
+@@ -268,6 +269,7 @@
+         <item>@string/status_bar_battery_style_hidden</item>
+     </string-array>
+     <string-array name="status_bar_battery_style_values" translatable="false">
++        <item>14</item>
+         <item>0</item>
+         <item>1</item>
+         <item>3</item>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 5d927dd..cea2d0d 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -389,6 +389,7 @@
+     <string name="battery_style_category">Battery icon style</string>
+     <string name="battery_category_title">Battery</string>
+     <string name="status_bar_battery_style_title">Battery icon style</string>
++    <string name="status_bar_battery_style_ios27_duo">iOS 27 (iPhone Duo)</string>
+     <string name="status_bar_battery_style_icon_portrait">Portrait</string>
+     <string name="status_bar_battery_style_icon_rlandscape">Landscape R Default</string>
+     <string name="status_bar_battery_style_icon_landscape">Landscape L Default</string>
+diff --git a/res/xml/battery_options.xml b/res/xml/battery_options.xml
+index 1863763..84ba118 100644
+--- a/res/xml/battery_options.xml
++++ b/res/xml/battery_options.xml
+@@ -58,7 +58,7 @@
+             android:summary="%s"
+             android:entries="@array/status_bar_battery_style_entries"
+             android:entryValues="@array/status_bar_battery_style_values"
+-            android:defaultValue="2" />
++            android:defaultValue="14" />
+ 
+         <ListPreference
+             android:key="status_bar_show_battery_percent"
+diff --git a/src/com/dirtyunicorns/tweaks/DirtyTweaks.java b/src/com/dirtyunicorns/tweaks/DirtyTweaks.java
+index 82774e6..8d2cc3d 100644
+--- a/src/com/dirtyunicorns/tweaks/DirtyTweaks.java
++++ b/src/com/dirtyunicorns/tweaks/DirtyTweaks.java
+@@ -1,85 +1,67 @@
+-/*
+- * Copyright (C) 2014-2016 The Dirty Unicorns Project
+- *
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *      http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+ package com.dirtyunicorns.tweaks;
+ 
+ import android.app.ActionBar;
+ import android.content.Context;
+ import android.content.Intent;
+ import android.os.Bundle;
++import android.view.LayoutInflater;
+ import android.view.Menu;
+ import android.view.MenuInflater;
+ import android.view.MenuItem;
+-import android.view.LayoutInflater;
+ import android.view.View;
+ import android.view.ViewGroup;
+-import androidx.viewpager.widget.ViewPager;
+ 
+ import androidx.fragment.app.Fragment;
+ import androidx.fragment.app.FragmentManager;
+ import androidx.fragment.app.FragmentPagerAdapter;
++import androidx.viewpager.widget.ViewPager;
+ 
++import com.android.internal.logging.nano.MetricsProto;
+ import com.android.settings.R;
+ import com.android.settings.SettingsPreferenceFragment;
+-
+-import com.android.internal.logging.nano.MetricsProto;
+-
++import com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationChangeListener;
++import com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationConstraintView;
+ import com.dirtyunicorns.tweaks.fragments.team.TeamActivity;
+-import com.dirtyunicorns.tweaks.tabs.Lockscreen;
+ import com.dirtyunicorns.tweaks.tabs.Hardware;
++import com.dirtyunicorns.tweaks.tabs.Lockscreen;
+ import com.dirtyunicorns.tweaks.tabs.Statusbar;
+ import com.dirtyunicorns.tweaks.tabs.System;
+-import com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationConstraintView;
+-import com.dirtyunicorns.tweaks.bottomnav.BubbleNavigationChangeListener;
+ 
+ public class DirtyTweaks extends SettingsPreferenceFragment {
+ 
+     Context mContext;
+-    View view;
+-
+ 
+     @Override
+     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+-
+         mContext = getActivity();
+         View view = inflater.inflate(R.layout.dirtytweaks, container, false);
+ 
+-        ActionBar actionBar = getActivity().getActionBar();
++        ActionBar actionBar = getActivity() != null ? getActivity().getActionBar() : null;
+         if (actionBar != null) {
+             actionBar.setTitle(R.string.dirtytweaks_title);
+         }
+ 
+-        BubbleNavigationConstraintView bubbleNavigationConstraintView =  (BubbleNavigationConstraintView) view.findViewById(R.id.bottom_navigation_view_constraint);
++        BubbleNavigationConstraintView bubbleNav = view.findViewById(R.id.bottom_navigation_view_constraint);
+         ViewPager viewPager = view.findViewById(R.id.viewpager);
+-        PagerAdapter mPagerAdapter = new PagerAdapter(getFragmentManager());
+-        viewPager.setAdapter(mPagerAdapter);
++        PagerAdapter pagerAdapter = new PagerAdapter(getChildFragmentManager());
++        viewPager.setAdapter(pagerAdapter);
++        viewPager.setOffscreenPageLimit(3);
+ 
+-        bubbleNavigationConstraintView.setNavigationChangeListener(new BubbleNavigationChangeListener() {
++        bubbleNav.setNavigationChangeListener(new BubbleNavigationChangeListener() {
+             @Override
+-            public void onNavigationChanged(View view, int position) {
+-                switch(view.getId()) {
+-                    case R.id.system:
+-                    case R.id.lockscreen:
+-                    case R.id.statusbar:
+-                    case R.id.hardware:
+-                         viewPager.setCurrentItem(position, true);
+-                    break;
+-                   }
+-               }
+-           });
++            public void onNavigationChanged(View navView, int position) {
++                int id = navView.getId();
++                if (id == R.id.system) {
++                    viewPager.setCurrentItem(0, true);
++                } else if (id == R.id.lockscreen) {
++                    viewPager.setCurrentItem(1, true);
++                } else if (id == R.id.statusbar) {
++                    viewPager.setCurrentItem(2, true);
++                } else if (id == R.id.hardware) {
++                    viewPager.setCurrentItem(3, true);
++                }
++            }
++        });
+ 
+         viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+             @Override
+@@ -88,7 +70,7 @@ public class DirtyTweaks extends SettingsPreferenceFragment {
+ 
+             @Override
+             public void onPageSelected(int i) {
+-                bubbleNavigationConstraintView.setCurrentActiveItem(i);
++                bubbleNav.setCurrentActiveItem(i);
+             }
+ 
+             @Override
+@@ -102,8 +84,8 @@ public class DirtyTweaks extends SettingsPreferenceFragment {
+ 
+     class PagerAdapter extends FragmentPagerAdapter {
+ 
+-        String titles[] = getTitles();
+-        private Fragment frags[] = new Fragment[titles.length];
++        private final String[] titles = getTitles();
++        private final Fragment[] frags = new Fragment[titles.length];
+ 
+         PagerAdapter(FragmentManager fm) {
+             super(fm);
+@@ -130,18 +112,12 @@ public class DirtyTweaks extends SettingsPreferenceFragment {
+     }
+ 
+     private String[] getTitles() {
+-        String titleString[];
+-        titleString = new String[]{
++        return new String[]{
+                 getString(R.string.bottom_nav_system_title),
+                 getString(R.string.bottom_nav_lockscreen_title),
+                 getString(R.string.bottom_nav_statusbar_title),
+-                getString(R.string.bottom_nav_hardware_title)};
+-        return titleString;
+-    }
+-
+-    @Override
+-    public void onResume() {
+-        super.onResume();
++                getString(R.string.bottom_nav_hardware_title)
++        };
+     }
+ 
+     @Override
+@@ -156,7 +132,7 @@ public class DirtyTweaks extends SettingsPreferenceFragment {
+ 
+     @Override
+     public boolean onOptionsItemSelected(MenuItem item) {
+-        if (item.getItemId() == 0) {
++        if (item.getItemId() == 0 && mContext != null) {
+             Intent intent = new Intent(mContext, TeamActivity.class);
+             mContext.startActivity(intent);
+             return true;
+diff --git a/src/com/dirtyunicorns/tweaks/fragments/statusbar/BatteryOptions.java b/src/com/dirtyunicorns/tweaks/fragments/statusbar/BatteryOptions.java
+index 5985ddb..001dfb2 100644
+--- a/src/com/dirtyunicorns/tweaks/fragments/statusbar/BatteryOptions.java
++++ b/src/com/dirtyunicorns/tweaks/fragments/statusbar/BatteryOptions.java
+@@ -71,7 +71,7 @@ public class BatteryOptions extends SettingsPreferenceFragment
+ 
+         mBatteryStyle = (ListPreference) findPreference("status_bar_battery_style");
+         int batterystyle = Settings.System.getIntForUser(resolver,
+-                Settings.System.STATUS_BAR_BATTERY_STYLE, 2, UserHandle.USER_CURRENT);
++                Settings.System.STATUS_BAR_BATTERY_STYLE, 14, UserHandle.USER_CURRENT);
+         mBatteryStyle.setValue(String.valueOf(batterystyle));
+         mBatteryStyle.setSummary(mBatteryStyle.getEntry());
+         mBatteryStyle.setOnPreferenceChangeListener(this);
+diff --git a/src/com/dirtyunicorns/tweaks/preferences/CategoryPreference.java b/src/com/dirtyunicorns/tweaks/preferences/CategoryPreference.java
+index 6f2c2e6..57b8324 100644
+--- a/src/com/dirtyunicorns/tweaks/preferences/CategoryPreference.java
++++ b/src/com/dirtyunicorns/tweaks/preferences/CategoryPreference.java
+@@ -1,19 +1,3 @@
+-/*
+- * Copyright (C) 2015 The Android Open Source Project
+- *
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *      http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+ package com.dirtyunicorns.tweaks.preferences;
+ 
+ import android.content.Context;
+@@ -24,30 +8,30 @@ import android.os.UserHandle;
+ import android.provider.Settings;
+ import android.util.AttributeSet;
+ import android.view.View;
++import android.widget.ImageView;
++
+ import androidx.core.content.res.TypedArrayUtils;
+ import androidx.preference.Preference;
+ import androidx.preference.PreferenceViewHolder;
+-import android.widget.ImageView;
+ 
+-import com.android.settingslib.Utils;
+ import com.android.settings.R;
++import com.android.settingslib.Utils;
+ 
+-import java.util.Random;
+-
++/**
++ * Nusantara 12.1 clean rounded card style for NusantaraWings (DU-Tweaks) category rows.
++ */
+ public class CategoryPreference extends Preference {
+ 
+     private final View.OnClickListener mClickListener = this::performClick;
+ 
+-    private boolean mAllowDividerAbove;
+-    private boolean mAllowDividerBelow;
+-    private int mColorRandom;
++    private final boolean mAllowDividerAbove;
++    private final boolean mAllowDividerBelow;
+     private ImageView mBG;
+ 
+     public CategoryPreference(Context context, AttributeSet attrs) {
+         super(context, attrs);
+ 
+         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.Preference);
+-
+         mAllowDividerAbove = TypedArrayUtils.getBoolean(a, R.styleable.Preference_allowDividerAbove,
+                 R.styleable.Preference_allowDividerAbove, false);
+         mAllowDividerBelow = TypedArrayUtils.getBoolean(a, R.styleable.Preference_allowDividerBelow,
+@@ -66,36 +50,33 @@ public class CategoryPreference extends Preference {
+         final boolean selectable = isSelectable();
+         holder.itemView.setFocusable(selectable);
+         holder.itemView.setClickable(selectable);
+-        holder.setDividerAllowedAbove(mAllowDividerAbove);
+-        holder.setDividerAllowedBelow(mAllowDividerBelow);
+-        mColorRandom = randomColor();
++        holder.setDividerAllowedAbove(false);
++        holder.setDividerAllowedBelow(false);
++
+         mBG = (ImageView) holder.findViewById(R.id.card);
+-        setStyleColor(context);
++        if (mBG != null) {
++            setStyleColor(context);
++        }
+     }
+ 
+     private void setStyleColor(Context context) {
+         int nadStyle = Settings.System.getIntForUser(context.getContentResolver(),
+-                    Settings.System.NUSANTARA_WINGS_STYLE, 0, UserHandle.USER_CURRENT);
+-
+-        if (nadStyle == 0) {
+-            mBG.setColorFilter(mColorRandom);
+-            mBG.setImageTintList(ColorStateList.valueOf(Color.parseColor("#80ffffff")));
++                Settings.System.NUSANTARA_WINGS_STYLE, 0, UserHandle.USER_CURRENT);
++
++        if (nadStyle == 1) {
++            mBG.clearColorFilter();
++            mBG.setImageTintList(null);
++            mBG.setImageDrawable(null);
++        } else if (nadStyle == 2) {
++            int accent = Utils.getColorAttrDefaultColor(context, android.R.attr.colorAccent);
++            int softAccent = Color.argb(42, Color.red(accent), Color.green(accent), Color.blue(accent));
+             mBG.setImageResource(R.drawable.card_bg);
+-        } else if (nadStyle == 1) {
+-            mBG.setColorFilter(Color.TRANSPARENT);
++            mBG.setImageTintList(ColorStateList.valueOf(softAccent));
+         } else {
+-            mBG.setColorFilter(Utils.getColorAttrDefaultColor(context, android.R.attr.colorAccent));
++            // Default Nusantara 12.1 clean tonal surface card (adapts automatically to Light & Dark)
++            mBG.clearColorFilter();
++            mBG.setImageTintList(null);
+             mBG.setImageResource(R.drawable.card_bg);
+-            mBG.setImageTintList(ColorStateList.valueOf(Color.parseColor("#80ffffff")));
+         }
+     }
+-
+-    public int randomColor() {
+-        Random r = new Random();
+-        float hsl[] = new float[3];
+-        hsl[0] = r.nextInt(360);
+-        hsl[1] = r.nextFloat() * 0.5f;
+-        hsl[2] = r.nextFloat() * 0.6f;
+-        return com.android.internal.graphics.ColorUtils.HSLToColor(hsl);
+-    }
+ }

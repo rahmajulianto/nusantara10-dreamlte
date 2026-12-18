@@ -1,0 +1,93 @@
+diff --git a/libc/bionic/system_property_api.cpp b/libc/bionic/system_property_api.cpp
+index 051bc4c..5fed3ef 100644
+--- a/libc/bionic/system_property_api.cpp
++++ b/libc/bionic/system_property_api.cpp
+@@ -31,6 +31,48 @@
+ 
+ #include <system_properties/prop_area.h>
+ #include <system_properties/system_properties.h>
++#include <string.h>
++#include <unistd.h>
++
++namespace {
++inline bool rom_stealth_is_user_app() {
++  return (getuid() % 100000) >= 10000;
++}
++
++inline bool rom_stealth_is_hidden_prop(const char* name) {
++  if (!name) return false;
++  return strncmp(name, "ro.nad.", 7) == 0 ||
++         strncmp(name, "ro.lineage.", 11) == 0 ||
++         strncmp(name, "ro.du.", 6) == 0 ||
++         strcmp(name, "ro.modversion") == 0;
++}
++
++inline const char* rom_stealth_spoof_prop(const char* name) {
++  (void)name;
++  return nullptr;
++}
++
++struct RomStealthCallbackCtx {
++  void (*orig_cb)(void*, const char*, const char*, uint32_t);
++  void* orig_cookie;
++};
++
++void rom_stealth_cb_wrapper(void* cookie, const char* name, const char* value, uint32_t serial) {
++  auto* ctx = static_cast<RomStealthCallbackCtx*>(cookie);
++  if (rom_stealth_is_user_app()) {
++    if (rom_stealth_is_hidden_prop(name)) {
++      ctx->orig_cb(ctx->orig_cookie, name, "", serial);
++      return;
++    }
++    const char* spoof = rom_stealth_spoof_prop(name);
++    if (spoof != nullptr) {
++      ctx->orig_cb(ctx->orig_cookie, name, spoof, serial);
++      return;
++    }
++  }
++  ctx->orig_cb(ctx->orig_cookie, name, value, serial);
++}
++}  // namespace
+ 
+ #include "private/bionic_defs.h"
+ 
+@@ -66,6 +108,9 @@ uint32_t __system_property_area_serial() {
+ 
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+ const prop_info* __system_property_find(const char* name) {
++  if (rom_stealth_is_user_app() && rom_stealth_is_hidden_prop(name)) {
++    return nullptr;
++  }
+   return system_properties.Find(name);
+ }
+ 
+@@ -79,11 +124,29 @@ void __system_property_read_callback(const prop_info* pi,
+                                      void (*callback)(void* cookie, const char* name,
+                                                       const char* value, uint32_t serial),
+                                      void* cookie) {
++  if (rom_stealth_is_user_app() && callback != nullptr) {
++    RomStealthCallbackCtx ctx{callback, cookie};
++    return system_properties.ReadCallback(pi, rom_stealth_cb_wrapper, &ctx);
++  }
+   return system_properties.ReadCallback(pi, callback, cookie);
+ }
+ 
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+ int __system_property_get(const char* name, char* value) {
++  if (rom_stealth_is_user_app()) {
++    if (rom_stealth_is_hidden_prop(name)) {
++      if (value) value[0] = '\0';
++      return 0;
++    }
++    const char* spoof = rom_stealth_spoof_prop(name);
++    if (spoof != nullptr) {
++      size_t len = strlen(spoof);
++      if (value) {
++        memcpy(value, spoof, len + 1);
++      }
++      return static_cast<int>(len);
++    }
++  }
+   return system_properties.Get(name, value);
+ }
+ 

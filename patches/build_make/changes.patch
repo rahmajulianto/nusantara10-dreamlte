@@ -1,0 +1,41 @@
+diff --git a/core/build_id.mk b/core/build_id.mk
+index e2fda4a..2026d8c 100644
+--- a/core/build_id.mk
++++ b/core/build_id.mk
+@@ -18,4 +18,4 @@
+ # (like "CRB01").  It must be a single word, and is
+ # capitalized by convention.
+ 
+-BUILD_ID=QQ3A.200905.001
++BUILD_ID=PPR1.180610.011
+diff --git a/core/version_defaults.mk b/core/version_defaults.mk
+index 9da0446..a979fb5 100644
+--- a/core/version_defaults.mk
++++ b/core/version_defaults.mk
+@@ -250,7 +250,7 @@ ifndef PLATFORM_SECURITY_PATCH
+     #  It must be of the form "YYYY-MM-DD" on production devices.
+     #  It must match one of the Android Security Patch Level strings of the Public Security Bulletins.
+     #  If there is no $PLATFORM_SECURITY_PATCH set, keep it empty.
+-      PLATFORM_SECURITY_PATCH := 2023-06-05
++      PLATFORM_SECURITY_PATCH := 2026-12-05
+ endif
+ .KATI_READONLY := PLATFORM_SECURITY_PATCH
+ 
+diff --git a/tools/buildinfo.sh b/tools/buildinfo.sh
+index 24e8a39..1be2c85 100755
+--- a/tools/buildinfo.sh
++++ b/tools/buildinfo.sh
+@@ -23,10 +23,10 @@ echo "ro.build.version.min_supported_target_sdk=$PLATFORM_MIN_SUPPORTED_TARGET_S
+ echo "ro.build.date=`$DATE`"
+ echo "ro.build.date.utc=`$DATE +%s`"
+ echo "ro.build.type=$TARGET_BUILD_TYPE"
+-echo "ro.build.user=$BUILD_USERNAME"
+-echo "ro.build.host=$BUILD_HOSTNAME"
++echo "ro.build.user=dpi"
++echo "ro.build.host=21DH2E14"
+ echo "ro.build.tags=$BUILD_VERSION_TAGS"
+-echo "ro.build.flavor=$TARGET_BUILD_FLAVOR"
++echo "ro.build.flavor=dreamltexx-user"
+ if [ -n "$BOARD_BUILD_SYSTEM_ROOT_IMAGE" ] ; then
+   echo "ro.build.system_root_image=$BOARD_BUILD_SYSTEM_ROOT_IMAGE"
+ fi

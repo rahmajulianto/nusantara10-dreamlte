@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/nad_bottom_sheet_bg" android:padding="22.0dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:layout_gravity="center_horizontal" android:background="@color/nad12_canvas" android:layout_width="36.0dp" android:layout_height="4.0dp" android:layout_marginBottom="16.0dp" />
+    <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="?android:colorAccent" android:paddingBottom="12.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hardware Information" android:paddingStart="6.0dp" />
+    <GridLayout android:id="@+id/main_grid" android:layout_width="match_parent" android:layout_height="wrap_content" android:rowOrderPreserved="false" android:columnCount="2" android:useDefaultMargins="true" android:alignmentMode="alignBounds">
+        <LinearLayout android:orientation="vertical" android:background="@drawable/nad_l_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_columnWeight="1.0">
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Device" />
+            <TextView android:textSize="12.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/device_codename" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="SM-G950F" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/nad_l_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_columnWeight="1.0">
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Chipset" />
+            <TextView android:textSize="12.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/cpu_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="Exynos 8895" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/nad_l_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_columnWeight="1.0">
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Processor" />
+            <TextView android:textSize="12.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/proc_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="ARMv8 Octa-core" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/nad_l_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_columnWeight="1.0">
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Screen Size" />
+            <TextView android:textSize="12.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/screen_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="Unknown" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/nad_l_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_columnWeight="1.0">
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Memory &amp; Storage" />
+            <TextView android:textSize="12.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/memory_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="Unknown" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:background="@drawable/nad_l_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_columnWeight="1.0">
+            <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="?android:textColorPrimary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Battery Capacity" />
+            <TextView android:textSize="12.0sp" android:textColor="?android:textColorSecondary" android:id="@+id/batt_info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0dp" android:text="3000 mAh" />
+        </LinearLayout>
+    </GridLayout>
+</LinearLayout>
