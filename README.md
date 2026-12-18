@@ -1,3 +1,5 @@
+![Nusantara Project 10 LTS Galaxy S8 Banner](screenshots/00_xda_banner.jpg)
+
 # Nusantara 10 LTS for Samsung Galaxy S8 (`dreamlte` / SM-G950F)
 
 Pure Vanilla Android 10 (`nad_dreamlte-user`, SELinux `Enforcing`, `user/release-keys`) maintained by **@admsoloraya**.
